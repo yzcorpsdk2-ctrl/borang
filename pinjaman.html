@@ -6,8 +6,15 @@
 <title>Pinjaman Buku · 员工借粮簿</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
-/* ==================== 基础 ==================== */
-* { box-sizing: border-box; margin: 0; padding: 0; }
+/* ==================== 全局强制打印背景色 ==================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
 :root {
   --epf-blue: #1a4f8a; --epf-blue-light: #e8f0fa; --epf-blue-soft: #f4f8fd;
   --epf-border: #d4e0ee; --epf-border-soft: #e6eef7;
@@ -219,28 +226,30 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 /* ==================== PREVIEW AREA ==================== */
 .preview-container {
   max-width: 1400px; margin: 0.85rem auto 2.5rem; padding: 0 1.5rem;
-  display: flex; flex-direction: column; align-items: center; gap: 18px;
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
 }
 
-/* A4 一纸两页预览外框 */
+/* A4 整张纸容器：210 × 296mm，内含上下两张 210 × 148mm */
 .a4-sheet {
   width: 210mm;
-  height: 297mm;
+  height: 296mm;
   background: #ffffff;
   box-shadow: 0 8px 28px rgba(11,27,48,.16);
   border: 1px solid #cbd5e1;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   overflow: hidden;
   position: relative;
+  flex-shrink: 0;
 }
 
-/* ==================== BUKU PAGE (半张 A4: 210mm × 148.5mm) ==================== */
+/* ==================== 半张 A4 (210mm × 148mm) ==================== */
 .buku-page {
   width: 210mm;
-  height: 148.5mm;
+  height: 148mm;
+  flex-shrink: 0;
   background: #ffffff;
   display: flex;
   align-items: stretch;
@@ -249,8 +258,8 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
 }
 
 /* 单页预览时的阴影外框 */
@@ -261,24 +270,21 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 .a4-sheet .buku-page {
   box-shadow: none;
   border: none;
-  flex-shrink: 0;
 }
 
-/* 打孔留白模式：
-   - 左边留白 25mm，右边仅留 3.5mm，表格向右撑满
-   - 右边留白 25mm，左边仅留 3.5mm，表格向左撑满
-   - 上下各留 3mm */
+/* 打孔留白：
+   留白边 = 25mm，另一边仅 5mm，表格撑满另一边 */
 .buku-page.punch-left {
-  padding: 3mm 3.5mm 3mm 25mm;
+  padding: 3mm 5mm 3mm 25mm;
 }
 .buku-page.punch-right {
-  padding: 3mm 25mm 3mm 3.5mm;
+  padding: 3mm 25mm 3mm 5mm;
 }
 .buku-page.punch-both {
   padding: 3mm 25mm 3mm 25mm;
 }
 
-/* 借粮簿主体容器 */
+/* 借粮簿主体 */
 .buku-sheet {
   width: 100%;
   height: 100%;
@@ -288,26 +294,26 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   background: #fff;
 }
 
-/* 顶部 NAME 行（图1：灰底通栏 + 竖线分隔） */
+/* 顶部 NAME 灰底通栏（图1样式） */
 .buku-header {
   width: 100%;
-  height: 16.5mm;
+  height: 16mm;
   flex-shrink: 0;
   display: flex;
   align-items: stretch;
-  background: #d9d9d9;
-  border: 1.5pt solid #000;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
+  background-color: #d4d4d4 !important;
+  border: 1.5pt solid #000 !important;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
 }
 .buku-header .name-label {
   width: 28mm;
   flex-shrink: 0;
-  border-right: 1.5pt solid #000;
+  border-right: 1.5pt solid #000 !important;
   display: flex;
   align-items: center;
   padding-left: 2.5mm;
-  font-size: 13.5pt;
+  font-size: 13pt;
   font-weight: 700;
   letter-spacing: 0.3pt;
   white-space: nowrap;
@@ -317,7 +323,7 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16pt;
+  font-size: 15.5pt;
   font-weight: 700;
   letter-spacing: 0.5pt;
   text-transform: uppercase;
@@ -343,24 +349,24 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  margin-top: 1.6mm;
+  margin-top: 1.5mm;
   min-height: 0;
 }
 
-/* 每一行（左右两个框，中间留白缝） */
+/* 每一行（左右两个框，中间白色间隙） */
 .buku-row-band {
   width: 100%;
-  height: 29.7mm;
+  height: 29.8mm;
   display: flex;
   justify-content: space-between;
-  gap: 1.8mm;
+  gap: 2mm;
 }
 
-/* 单个框格（黑色实线边框） */
+/* 单个框格（黑实线边框） */
 .buku-box {
   flex: 1;
   height: 100%;
-  border: 1.5pt solid #000;
+  border: 1.2pt solid #000 !important;
   display: flex;
   flex-direction: column;
   background: #fff;
@@ -372,19 +378,19 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   flex: 1;
   display: flex;
   align-items: stretch;
-  border-bottom: 1px dotted #000;
+  border-bottom: 1px dotted #000 !important;
   min-height: 0;
 }
 .box-row:last-child {
-  border-bottom: none;
+  border-bottom: none !important;
 }
 
 /* 左侧灰色标签格（黑实线右边框） */
 .box-label {
-  width: 23.5mm;
+  width: 23mm;
   flex-shrink: 0;
-  background: #d9d9d9;
-  border-right: 1pt solid #000;
+  background-color: #d4d4d4 !important;
+  border-right: 1.2pt solid #000 !important;
   display: flex;
   align-items: center;
   padding: 0 1.8mm;
@@ -392,17 +398,17 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   font-weight: 700;
   line-height: 1.12;
   white-space: nowrap;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
 }
 
 /* 右侧白色填写格 */
 .box-space {
   flex: 1;
-  background: #ffffff;
+  background-color: #ffffff !important;
 }
 
-/* ==================== PRINT CSS ==================== */
+/* ==================== 打印样式 ==================== */
 @media print {
   html, body {
     background: #fff !important;
@@ -422,21 +428,28 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     display: block !important;
     max-width: none !important;
   }
-  /* A4 一纸两页模式：每张 A4 纵向刚好放上下两张半 A4 */
+  /* 彻底禁用打印时的任何缩放与位移 */
+  .a4-sheet, .buku-page, .buku-sheet, .buku-row-band, .buku-box {
+    transform: none !important;
+    -webkit-transform: none !important;
+  }
+  /* A4 一纸两页：每张 A4 纵向刚好放上下两张半 A4（296mm < 297mm） */
   .a4-sheet {
     width: 210mm !important;
-    height: 296.8mm !important;
+    height: 296mm !important;
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
     padding: 0 !important;
     display: flex !important;
     flex-direction: column !important;
-    justify-content: space-between !important;
+    justify-content: flex-start !important;
     align-items: center !important;
     overflow: hidden !important;
     page-break-after: always;
     break-after: page;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
   .a4-sheet:last-child {
     page-break-after: auto;
@@ -444,22 +457,26 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   }
   .a4-sheet .buku-page {
     width: 210mm !important;
-    height: 148.4mm !important;
+    height: 148mm !important;
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
     page-break-after: auto !important;
     break-after: auto !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
   /* 单页半 A4 模式 */
   .preview-container.single-mode .buku-page {
     width: 210mm !important;
-    height: 148.5mm !important;
+    height: 148mm !important;
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
     page-break-after: always;
     break-after: page;
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
   .preview-container.single-mode .buku-page:last-child {
     page-break-after: auto;
@@ -467,12 +484,16 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   }
 }
 
-@media (max-width: 900px) {
+/* 屏幕小屏预览缩放：只影响屏幕，绝对不影响打印 */
+@media screen and (max-width: 900px) {
   .preview-container { padding: 0 0.5rem; }
-  .a4-sheet, .buku-page { transform-origin: top center; transform: scale(0.72); }
-  .a4-sheet { margin-bottom: -80mm; }
+  .a4-sheet, .buku-page {
+    transform-origin: top center;
+    transform: scale(0.72);
+    margin-bottom: -80mm;
+  }
 }
-@media (max-width: 768px) {
+@media screen and (max-width: 768px) {
   .navbar { padding: 0 0.5rem; }
   .navbar .nav-brand .brand-text { display: none; }
   .nav-item { padding: 0 0.55rem; font-size: 0.66rem; }
@@ -574,7 +595,6 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 
 <!-- ================= CONTROL PANEL ================= -->
 <div class="control-panel">
-  <!-- 分组多选 -->
   <div class="panel-card">
     <div class="control-group" style="flex:1 1 100%;">
       <label><i class="fas fa-layer-group"></i> GROUPNAME 分组（可多选）:</label>
@@ -586,7 +606,6 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     </div>
   </div>
 
-  <!-- 搜索 + 批量 + 打印设置 -->
   <div class="panel-card">
     <div class="search-box">
       <i class="fas fa-search"></i>
@@ -611,8 +630,8 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     <div class="control-group">
       <label><i class="fas fa-file-alt"></i> 打印排版:</label>
       <select id="printLayoutSelect" class="ctrl-select">
-        <option value="a4_2up" selected>A4 一纸两页 (上下两半 210×148.5mm)</option>
-        <option value="a5_single">单页 半A4 (210×148.5mm)</option>
+        <option value="a4_2up" selected>A4 一纸两页 (上下两半 210×148mm)</option>
+        <option value="a5_single">单页 半A4 (210×148mm)</option>
       </select>
     </div>
 
@@ -628,12 +647,12 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     <span>|</span>
     <span id="selectedSummary">未选择员工</span>
     <span>|</span>
-    <span style="color:#b45309;">打印提示：请在打印设置里选择「边距：无」及「缩放：100%」</span>
+    <span style="color:#b45309;">打印必看：边距选「无」、缩放 100%、每张纸页数选「1」、勾选「背景图形」</span>
   </div>
 </div>
 
 <!-- ================= PREVIEW CONTAINER ================= -->
-<div class="preview-container single-mode" id="previewContainer"></div>
+<div class="preview-container" id="previewContainer"></div>
 
 <script>
 /* ============================================================
@@ -663,7 +682,7 @@ function setBadge(state, text) {
 }
 
 /* ============================================================
-   从固定 API 读取 ACTIVE 员工
+   读取 ACTIVE 员工
    ============================================================ */
 async function fetchStaffData() {
   const tryActions = ['getPinjamanStaff', 'getData', 'getAll', ''];
@@ -764,8 +783,8 @@ async function loadStaff() {
     setBadge('err', '读取失败');
 
     allStaff = [
-      { code: 'S001', name: 'LEONG MAN YEE', group: 'GROUP A' },
-      { code: 'S002', name: 'CHAN TAI MING', group: 'GROUP A' },
+      { code: '0074', name: 'AZLINA BINTI OMAR', group: 'GROUP A' },
+      { code: '0075', name: 'JACQUELINE', group: 'GROUP A' },
       { code: 'S003', name: 'AHMAD BIN ALI', group: 'GROUP B' },
       { code: 'S004', name: 'SITI NURHALIZA', group: 'GROUP B' }
     ];
@@ -820,7 +839,7 @@ function renderStaffSelectOptions() {
 }
 
 /* ============================================================
-   过滤（分组多选 + 搜索）
+   过滤
    ============================================================ */
 function applyStaffFilters() {
   const q = searchKeyword.trim().toLowerCase();
@@ -841,25 +860,24 @@ function buildBukuPageHTML(staff, isBlank, showCode) {
   const displayName = isBlank ? '' : staff.name;
   const displayCode = (!isBlank && showCode && staff.code && staff.code !== '-') ? staff.code : '';
 
+  const makeBox = () => `
+    <div class="buku-box">
+      <div class="box-row">
+        <div class="box-label">TARIKH:</div>
+        <div class="box-space"></div>
+      </div>
+      <div class="box-row">
+        <div class="box-label">PINJAM<br>AMOUNT:</div>
+        <div class="box-space"></div>
+      </div>
+      <div class="box-row">
+        <div class="box-label">SIGNATURE:</div>
+        <div class="box-space"></div>
+      </div>
+    </div>`;
+
   let rowsHtml = '';
   for (let r = 0; r < 4; r++) {
-    // 每行左右两个框
-    const makeBox = () => `
-      <div class="buku-box">
-        <div class="box-row">
-          <div class="box-label">TARIKH:</div>
-          <div class="box-space"></div>
-        </div>
-        <div class="box-row">
-          <div class="box-label">PINJAM<br>AMOUNT:</div>
-          <div class="box-space"></div>
-        </div>
-        <div class="box-row">
-          <div class="box-label">SIGNATURE:</div>
-          <div class="box-space"></div>
-        </div>
-      </div>`;
-
     rowsHtml += `
       <div class="buku-row-band">
         ${makeBox()}
@@ -947,7 +965,6 @@ function renderPreview() {
   });
 
   if (printLayout === 'a4_2up') {
-    // 每两页包进一个 A4 纵向纸张容器
     container.className = 'preview-container';
     let sheetsHtml = '';
     for (let i = 0; i < pagesHtmlList.length; i += 2) {
@@ -955,18 +972,13 @@ function renderPreview() {
     }
     container.innerHTML = sheetsHtml;
   } else {
-    // 单页半 A4 独立模式
     container.className = 'preview-container single-mode';
     container.innerHTML = pagesHtmlList.join('');
   }
 
-  // 应用打孔边距类名与 @page 规则
   applyDynamicPageStyle(marginSide, printLayout);
 }
 
-/* ============================================================
-   动态应用：打孔方向 + @page
-   ============================================================ */
 function applyDynamicPageStyle(marginSide, printLayout) {
   const pages = document.querySelectorAll('.buku-page');
   pages.forEach(p => {
@@ -986,7 +998,7 @@ function applyDynamicPageStyle(marginSide, printLayout) {
   if (printLayout === 'a4_2up') {
     styleEl.textContent = `@page { size: 210mm 297mm; margin: 0; }`;
   } else {
-    styleEl.textContent = `@page { size: 210mm 148.5mm; margin: 0; }`;
+    styleEl.textContent = `@page { size: 210mm 148mm; margin: 0; }`;
   }
 }
 
