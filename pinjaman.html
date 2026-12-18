@@ -146,7 +146,6 @@ body {
   transition: all 0.15s ease; white-space: nowrap; font-family: inherit;
 }
 .btn:hover { background: var(--epf-blue-soft); border-color: #b8cfe8; }
-.btn:disabled { opacity: .5; cursor: not-allowed; }
 .btn-success { background: #0f7a54; border: 1px solid #0f7a54; color: #fff; }
 .btn-success:hover { background: #0c6a48; border-color: #0c6a48; }
 .sync-badge {
@@ -156,7 +155,7 @@ body {
   font-size: 0.68rem; font-weight: 600; color: var(--epf-muted);
   white-space: nowrap;
 }
-.sync-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: #9db8d2; transition: background 0.2s; }
+.sync-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: #9db8d2; }
 .sync-badge.ok .dot { background: #22c55e; }
 .sync-badge.busy .dot { background: #f59e0b; animation: pulse 1s infinite; }
 .sync-badge.err .dot { background: #ef4444; }
@@ -183,7 +182,7 @@ body {
   font-size: 0.72rem; font-weight: 700; color: var(--epf-muted);
   text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
 }
-.search-box { position: relative; flex: 1 1 200px; min-width: 180px; max-width: 300px; }
+.search-box { position: relative; flex: 1 1 200px; min-width: 180px; max-width: 280px; }
 .search-box input {
   width: 100%; padding: 0.42rem 0.75rem 0.42rem 1.9rem;
   border: 1px solid var(--epf-border); border-radius: 6px;
@@ -199,7 +198,6 @@ select.ctrl-select {
 }
 select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 
-/* Group chips */
 .group-chips {
   display: flex; flex-wrap: wrap; gap: 5px; align-items: center; flex: 1;
 }
@@ -212,7 +210,6 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 .chip:hover { border-color: var(--epf-blue); color: var(--epf-blue); }
 .chip.active { background: var(--epf-blue); color: #fff; border-color: var(--epf-blue); }
 
-/* Selection summary */
 .selection-bar {
   display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
   font-size: 0.78rem; color: var(--epf-muted); padding: 0 0.2rem;
@@ -221,146 +218,188 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 
 /* ==================== PREVIEW AREA ==================== */
 .preview-container {
-  max-width: 1400px; margin: 0.85rem auto 2rem; padding: 0 1.5rem;
+  max-width: 1400px; margin: 0.85rem auto 2.5rem; padding: 0 1.5rem;
   display: flex; flex-direction: column; align-items: center; gap: 18px;
 }
 
-/* ==================== BUKU PAGE (A5) ==================== */
-.buku-page {
-  --pad-left: 25mm;
-  --pad-right: 5mm;
-  --pad-top: 4mm;
-  --pad-bottom: 4mm;
+/* A4 一纸两页预览外框 */
+.a4-sheet {
   width: 210mm;
-  height: 148mm;
+  height: 297mm;
   background: #ffffff;
-  padding: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left);
-  box-shadow: 0 6px 24px rgba(11,27,48,.14);
+  box-shadow: 0 8px 28px rgba(11,27,48,.16);
   border: 1px solid #cbd5e1;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ==================== BUKU PAGE (半张 A4: 210mm × 148.5mm) ==================== */
+.buku-page {
+  width: 210mm;
+  height: 148.5mm;
+  background: #ffffff;
+  display: flex;
+  align-items: stretch;
   font-family: 'Times New Roman', Times, Georgia, serif;
   color: #000;
   position: relative;
   overflow: hidden;
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
-/* 纵向 A5 切换 */
-.buku-page.portrait {
-  width: 148mm;
-  height: 210mm;
-  --pad-top: 6mm;
-  --pad-bottom: 6mm;
+/* 单页预览时的阴影外框 */
+.preview-container.single-mode .buku-page {
+  box-shadow: 0 8px 28px rgba(11,27,48,.16);
+  border: 1px solid #cbd5e1;
+}
+.a4-sheet .buku-page {
+  box-shadow: none;
+  border: none;
+  flex-shrink: 0;
 }
 
-/* 内部黑色大外框 */
-.buku-frame {
+/* 打孔留白模式：
+   - 左边留白 25mm，右边仅留 3.5mm，表格向右撑满
+   - 右边留白 25mm，左边仅留 3.5mm，表格向左撑满
+   - 上下各留 3mm */
+.buku-page.punch-left {
+  padding: 3mm 3.5mm 3mm 25mm;
+}
+.buku-page.punch-right {
+  padding: 3mm 25mm 3mm 3.5mm;
+}
+.buku-page.punch-both {
+  padding: 3mm 25mm 3mm 25mm;
+}
+
+/* 借粮簿主体容器 */
+.buku-sheet {
   width: 100%;
   height: 100%;
-  border: 1.8px solid #000;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   background: #fff;
 }
 
-/* 顶部 NAME 行（图1：灰底通栏） */
+/* 顶部 NAME 行（图1：灰底通栏 + 竖线分隔） */
 .buku-header {
-  height: 13mm;
+  width: 100%;
+  height: 16.5mm;
   flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
   background: #d9d9d9;
-  border-bottom: 1.8px solid #000;
+  border: 1.5pt solid #000;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.buku-header .name-label {
+  width: 28mm;
+  flex-shrink: 0;
+  border-right: 1.5pt solid #000;
   display: flex;
   align-items: center;
-  padding: 0 3.5mm;
-  position: relative;
-}
-.buku-header .label-name {
-  font-size: 13pt;
+  padding-left: 2.5mm;
+  font-size: 13.5pt;
   font-weight: 700;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.3pt;
   white-space: nowrap;
-  z-index: 1;
 }
-.buku-header .staff-name {
-  position: absolute;
-  left: 22mm;
-  right: 4mm;
-  text-align: center;
-  font-size: 15pt;
+.buku-header .name-value {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16pt;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.5pt;
+  text-transform: uppercase;
+  padding: 0 3mm;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-transform: uppercase;
+  position: relative;
 }
 .buku-header .staff-code {
   position: absolute;
-  right: 2.5mm;
-  bottom: 0.8mm;
+  right: 2mm;
+  bottom: 0.6mm;
   font-size: 7pt;
   font-family: Arial, sans-serif;
   font-weight: 600;
   color: #333;
 }
 
-/* 8格记录区：4行 × 2列 */
-.buku-grid {
+/* 4行 × 2列 框格区 */
+.buku-rows {
   flex: 1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: repeat(4, 1fr);
-  min-height: 0;
-}
-
-.record-box {
   display: flex;
   flex-direction: column;
-  border-bottom: 1.6px solid #000;
+  justify-content: space-between;
+  margin-top: 1.6mm;
   min-height: 0;
 }
-/* 左右两列中间分隔线 */
-.record-box:nth-child(odd) {
-  border-right: 1.8px solid #000;
-}
-/* 最后一行去掉底边框 */
-.record-box:nth-child(7),
-.record-box:nth-child(8) {
-  border-bottom: none;
-}
 
-/* 每个小行：TARIKH / PINJAM AMOUNT / SIGNATURE（无竖线，只有横向虚线） */
-.record-row {
-  flex: 1;
+/* 每一行（左右两个框，中间留白缝） */
+.buku-row-band {
+  width: 100%;
+  height: 29.7mm;
   display: flex;
-  align-items: center;
-  min-height: 0;
-  border-bottom: 1px dotted #222;
-  padding: 0 1.5mm;
-}
-.record-row:last-child {
-  border-bottom: none;
+  justify-content: space-between;
+  gap: 1.8mm;
 }
 
-.row-label {
-  width: 24mm;
-  flex-shrink: 0;
-  font-size: 8.2pt;
-  font-weight: 700;
-  line-height: 1.12;
-  text-transform: uppercase;
-  white-space: nowrap;
-  padding-right: 1mm;
-}
-.buku-page.portrait .row-label {
-  width: 20mm;
-  font-size: 7.4pt;
-  white-space: normal;
-}
-
-.row-space {
+/* 单个框格（黑色实线边框） */
+.buku-box {
   flex: 1;
   height: 100%;
+  border: 1.5pt solid #000;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  overflow: hidden;
+}
+
+/* 框内 3 行：TARIKH / PINJAM AMOUNT / SIGNATURE */
+.box-row {
+  flex: 1;
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px dotted #000;
+  min-height: 0;
+}
+.box-row:last-child {
+  border-bottom: none;
+}
+
+/* 左侧灰色标签格（黑实线右边框） */
+.box-label {
+  width: 23.5mm;
+  flex-shrink: 0;
+  background: #d9d9d9;
+  border-right: 1pt solid #000;
+  display: flex;
+  align-items: center;
+  padding: 0 1.8mm;
+  font-size: 8.5pt;
+  font-weight: 700;
+  line-height: 1.12;
+  white-space: nowrap;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* 右侧白色填写格 */
+.box-space {
+  flex: 1;
+  background: #ffffff;
 }
 
 /* ==================== PRINT CSS ==================== */
@@ -370,6 +409,8 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     margin: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   .navbar, .topbar, .control-panel, .no-print {
     display: none !important;
@@ -381,34 +422,46 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     display: block !important;
     max-width: none !important;
   }
-  .buku-page {
+  /* A4 一纸两页模式：每张 A4 纵向刚好放上下两张半 A4 */
+  .a4-sheet {
+    width: 210mm !important;
+    height: 296.8mm !important;
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    overflow: hidden !important;
     page-break-after: always;
     break-after: page;
-    overflow: hidden;
-  }
-  .buku-page:last-child {
-    page-break-after: auto;
-    break-after: auto;
-  }
-  .a4-sheet {
-    width: 210mm;
-    height: 297mm;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    page-break-after: always;
-    break-after: page;
-    overflow: hidden;
   }
   .a4-sheet:last-child {
     page-break-after: auto;
     break-after: auto;
   }
   .a4-sheet .buku-page {
+    width: 210mm !important;
+    height: 148.4mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    page-break-after: auto !important;
+    break-after: auto !important;
+  }
+  /* 单页半 A4 模式 */
+  .preview-container.single-mode .buku-page {
+    width: 210mm !important;
+    height: 148.5mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    page-break-after: always;
+    break-after: page;
+  }
+  .preview-container.single-mode .buku-page:last-child {
     page-break-after: auto;
     break-after: auto;
   }
@@ -416,7 +469,8 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 
 @media (max-width: 900px) {
   .preview-container { padding: 0 0.5rem; }
-  .buku-page { transform-origin: top center; transform: scale(0.75); margin-bottom: -30mm; }
+  .a4-sheet, .buku-page { transform-origin: top center; transform: scale(0.72); }
+  .a4-sheet { margin-bottom: -80mm; }
 }
 @media (max-width: 768px) {
   .navbar { padding: 0 0.5rem; }
@@ -435,7 +489,6 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   <div class="nav-links" id="navLinks">
     <button class="nav-back" id="backBtn" title="Kembali">⏎</button>
 
-    <!-- FILE：总汇全部跳转按钮 -->
     <div class="nav-dropdown" id="filesDropdown">
       <button class="nav-item" data-dropdown-toggle="files">FILE <i class="fas fa-caret-down"></i></button>
       <div class="dropdown-menu">
@@ -456,12 +509,10 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
       </div>
     </div>
 
-    <!-- 主菜单 -->
     <a class="nav-item active" href="pinjaman.html">PINJAMAN BUKU</a>
     <a class="nav-item" href="openrental.html">OPEN RENTAL INV</a>
     <a class="nav-item" href="checklist.html">CHECKLIST</a>
 
-    <!-- LETTLE 下拉：121.html ~ 128.html -->
     <div class="nav-dropdown" id="lettleDropdown">
       <button class="nav-item" data-dropdown-toggle="lettle">LETTLE <i class="fas fa-caret-down"></i></button>
       <div class="dropdown-menu">
@@ -476,7 +527,6 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
       </div>
     </div>
 
-    <!-- URL BACKUP 下拉：221.html ~ 228.html -->
     <div class="nav-dropdown" id="backupDropdown">
       <button class="nav-item" data-dropdown-toggle="backup">URL BACKUP <i class="fas fa-caret-down"></i></button>
       <div class="dropdown-menu">
@@ -524,19 +574,19 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 
 <!-- ================= CONTROL PANEL ================= -->
 <div class="control-panel">
-  <!-- 第一行：GROUPNAME 分组多选 -->
+  <!-- 分组多选 -->
   <div class="panel-card">
     <div class="control-group" style="flex:1 1 100%;">
       <label><i class="fas fa-layer-group"></i> GROUPNAME 分组（可多选）:</label>
       <div class="group-chips" id="groupChips">
         <span style="font-size:0.75rem;color:#94a3b8;">加载中...</span>
       </div>
-      <button class="btn" type="button" id="selectAllGroupsBtn" title="全选分组">全选组</button>
-      <button class="btn" type="button" id="clearGroupsBtn" title="清空分组">清空组</button>
+      <button class="btn" type="button" id="selectAllGroupsBtn">全选组</button>
+      <button class="btn" type="button" id="clearGroupsBtn">清空组</button>
     </div>
   </div>
 
-  <!-- 第二行：搜索 + 批量按钮 + 打印参数 -->
+  <!-- 搜索 + 批量 + 打印设置 -->
   <div class="panel-card">
     <div class="search-box">
       <i class="fas fa-search"></i>
@@ -549,7 +599,6 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 
     <span style="width:1px;height:20px;background:var(--epf-border);"></span>
 
-    <!-- 打孔留白选择 -->
     <div class="control-group">
       <label><i class="fas fa-circle-notch"></i> 打孔留白:</label>
       <select id="marginSideSelect" class="ctrl-select">
@@ -559,25 +608,14 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
       </select>
     </div>
 
-    <!-- 方向选择 -->
-    <div class="control-group">
-      <label><i class="fas fa-compress-arrows-alt"></i> 方向:</label>
-      <select id="orientationSelect" class="ctrl-select">
-        <option value="landscape" selected>A5 横向 (210×148mm)</option>
-        <option value="portrait">A5 纵向 (148×210mm)</option>
-      </select>
-    </div>
-
-    <!-- 纸张排版 -->
     <div class="control-group">
       <label><i class="fas fa-file-alt"></i> 打印排版:</label>
       <select id="printLayoutSelect" class="ctrl-select">
-        <option value="a5" selected>A5 单页独立</option>
-        <option value="a4_2up">A4 一纸两页 (2-up)</option>
+        <option value="a4_2up" selected>A4 一纸两页 (上下两半 210×148.5mm)</option>
+        <option value="a5_single">单页 半A4 (210×148.5mm)</option>
       </select>
     </div>
 
-    <!-- 是否显示 Code -->
     <div class="control-group">
       <label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
         <input type="checkbox" id="showCodeCheck"> 显示Code
@@ -585,27 +623,27 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     </div>
   </div>
 
-  <!-- 统计栏 -->
   <div class="selection-bar">
     <span>当前生成借粮簿：<strong id="pageCount">0</strong> 页</span>
     <span>|</span>
     <span id="selectedSummary">未选择员工</span>
+    <span>|</span>
+    <span style="color:#b45309;">打印提示：请在打印设置里选择「边距：无」及「缩放：100%」</span>
   </div>
 </div>
 
 <!-- ================= PREVIEW CONTAINER ================= -->
-<div class="preview-container" id="previewContainer"></div>
+<div class="preview-container single-mode" id="previewContainer"></div>
 
 <script>
 /* ============================================================
-   固定写死的 API URL（staffinfo.html 对应的 Apps Script）
+   固定 API URL
    ============================================================ */
 const STAFF_API_URL = 'https://script.google.com/macros/s/AKfycbwwKo4wPwdg6202DvA-aY9-6C2INe4zWcQQeZqjGFDN626LNQx9r44MpSt83LwxvWT61w/exec';
 
 let allStaff = [];
 let filteredStaff = [];
 let selectedGroups = new Set();
-let selectedStaffCodes = new Set();
 let searchKeyword = '';
 let includeBlankTemplate = false;
 let previewMode = 'single'; // 'single' | 'batch' | 'blank'
@@ -625,7 +663,7 @@ function setBadge(state, text) {
 }
 
 /* ============================================================
-   从固定 Apps Script URL 读取 ACTIVE 员工
+   从固定 API 读取 ACTIVE 员工
    ============================================================ */
 async function fetchStaffData() {
   const tryActions = ['getPinjamanStaff', 'getData', 'getAll', ''];
@@ -640,39 +678,35 @@ async function fetchStaffData() {
       if (!res.ok) continue;
       const json = await res.json();
 
-      // 新版 getPinjamanStaff：{ result:'success', data:[{Code,Name,GROUPNAME,Situation}] }
       if (action === 'getPinjamanStaff' && json && json.result === 'success' && Array.isArray(json.data)) {
         return parseStaffRows(json.data);
       }
-
-      // 旧版 getData / getAll：{ result:'success', data:[...对象数组...] }
       if (json && (json.result === 'success' || json.status === 'success') && Array.isArray(json.data)) {
         const parsed = parseStaffRows(json.data);
         if (parsed.length > 0) return parsed;
       }
-
-      // 无 action 原始数组
       if (Array.isArray(json)) {
         const parsed = parseStaffRows(json);
         if (parsed.length > 0) return parsed;
       }
     } catch (err) {
-      console.warn('尝试 action 失败:', action, err);
+      console.warn('Action failed:', action, err);
     }
   }
-  throw new Error('无法读取员工数据，请确认 Apps Script 已部署并允许公开访问');
+  throw new Error('无法读取员工数据，请确认 Apps Script 已部署并可公开访问');
 }
 
 function parseStaffRows(rows) {
   const out = [];
   const seen = new Set();
+  const norm = k => String(k || '').trim().toUpperCase().replace(/[\s_]+/g, '');
 
   rows.forEach(r => {
     if (!r || typeof r !== 'object') return;
 
     const getVal = (keys) => {
       const foundKey = Object.keys(r).find(k =>
-        keys.some(target => k.trim().toUpperCase() === target.toUpperCase())
+        keys.some(t => norm(k) === norm(t))
       );
       return foundKey ? String(r[foundKey] ?? '').trim() : '';
     };
@@ -719,7 +753,6 @@ async function loadStaff() {
   try {
     const list = await fetchStaffData();
     allStaff = list;
-    selectedStaffCodes = new Set(allStaff.map(s => s.code));
     selectedGroups = new Set(allStaff.map(s => s.group));
 
     renderGroupChips();
@@ -730,14 +763,12 @@ async function loadStaff() {
     console.error(err);
     setBadge('err', '读取失败');
 
-    // 离线演示兜底
     allStaff = [
       { code: 'S001', name: 'LEONG MAN YEE', group: 'GROUP A' },
       { code: 'S002', name: 'CHAN TAI MING', group: 'GROUP A' },
       { code: 'S003', name: 'AHMAD BIN ALI', group: 'GROUP B' },
       { code: 'S004', name: 'SITI NURHALIZA', group: 'GROUP B' }
     ];
-    selectedStaffCodes = new Set(allStaff.map(s => s.code));
     selectedGroups = new Set(allStaff.map(s => s.group));
     renderGroupChips();
     renderStaffSelectOptions();
@@ -747,7 +778,7 @@ async function loadStaff() {
 }
 
 /* ============================================================
-   渲染分组 Chips
+   分组 Chips
    ============================================================ */
 function renderGroupChips() {
   const wrap = $('groupChips');
@@ -766,7 +797,7 @@ function renderGroupChips() {
 }
 
 /* ============================================================
-   顶部 NAME 下拉（含空白 + 批量模式）
+   顶部 NAME 下拉
    ============================================================ */
 function renderStaffSelectOptions() {
   const sel = $('staffSelect');
@@ -800,48 +831,54 @@ function applyStaffFilters() {
     return s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || s.group.toLowerCase().includes(q);
   });
 
-  // 同步更新过滤后的选中状态
-  selectedStaffCodes = new Set(filteredStaff.map(s => s.code));
-
   renderPreview();
 }
 
 /* ============================================================
-   生成单页 Buku HTML（严格匹配图1）
+   生成单页 Buku HTML（1:1 还原图1）
    ============================================================ */
 function buildBukuPageHTML(staff, isBlank, showCode) {
   const displayName = isBlank ? '' : staff.name;
   const displayCode = (!isBlank && showCode && staff.code && staff.code !== '-') ? staff.code : '';
 
-  let boxesHtml = '';
-  for (let i = 0; i < 8; i++) {
-    boxesHtml += `
-      <div class="record-box">
-        <div class="record-row">
-          <div class="row-label">TARIKH:</div>
-          <div class="row-space"></div>
+  let rowsHtml = '';
+  for (let r = 0; r < 4; r++) {
+    // 每行左右两个框
+    const makeBox = () => `
+      <div class="buku-box">
+        <div class="box-row">
+          <div class="box-label">TARIKH:</div>
+          <div class="box-space"></div>
         </div>
-        <div class="record-row">
-          <div class="row-label">PINJAM<br>AMOUNT:</div>
-          <div class="row-space"></div>
+        <div class="box-row">
+          <div class="box-label">PINJAM<br>AMOUNT:</div>
+          <div class="box-space"></div>
         </div>
-        <div class="record-row">
-          <div class="row-label">SIGNATURE:</div>
-          <div class="row-space"></div>
+        <div class="box-row">
+          <div class="box-label">SIGNATURE:</div>
+          <div class="box-space"></div>
         </div>
+      </div>`;
+
+    rowsHtml += `
+      <div class="buku-row-band">
+        ${makeBox()}
+        ${makeBox()}
       </div>`;
   }
 
   return `
-    <div class="buku-page">
-      <div class="buku-frame">
+    <div class="buku-page punch-left">
+      <div class="buku-sheet">
         <div class="buku-header">
-          <div class="label-name">NAME:</div>
-          <div class="staff-name">${esc(displayName)}</div>
-          ${displayCode ? `<div class="staff-code">${esc(displayCode)}</div>` : ''}
+          <div class="name-label">NAME:</div>
+          <div class="name-value">
+            ${esc(displayName)}
+            ${displayCode ? `<span class="staff-code">${esc(displayCode)}</span>` : ''}
+          </div>
         </div>
-        <div class="buku-grid">
-          ${boxesHtml}
+        <div class="buku-rows">
+          ${rowsHtml}
         </div>
       </div>
     </div>
@@ -855,7 +892,6 @@ function renderPreview() {
   const container = $('previewContainer');
   const showCode = $('showCodeCheck').checked;
   const marginSide = $('marginSideSelect').value;
-  const orientation = $('orientationSelect').value;
   const printLayout = $('printLayoutSelect').value;
 
   let targetStaffList = [];
@@ -893,46 +929,51 @@ function renderPreview() {
   }
 
   if (totalPages === 0) {
+    container.className = 'preview-container';
     container.innerHTML = `
       <div style="padding:2.5rem;text-align:center;color:#94a3b8;background:#fff;border-radius:10px;border:1px solid #d4e0ee;width:100%;max-width:600px;">
         <i class="fas fa-inbox" style="font-size:1.8rem;margin-bottom:8px;display:block;"></i>
         当前没有匹配的员工。请勾选 GROUPNAME 分组，或切换为空白模板。
       </div>`;
-    applyDynamicPageStyle(marginSide, orientation, printLayout);
     return;
   }
 
-  let html = '';
+  const pagesHtmlList = [];
   if (blankCount > 0) {
-    html += buildBukuPageHTML({ code: '', name: '', group: '' }, true, showCode);
+    pagesHtmlList.push(buildBukuPageHTML({ code: '', name: '', group: '' }, true, showCode));
   }
   targetStaffList.forEach(s => {
-    html += buildBukuPageHTML(s, false, showCode);
+    pagesHtmlList.push(buildBukuPageHTML(s, false, showCode));
   });
 
-  container.innerHTML = html;
-  applyDynamicPageStyle(marginSide, orientation, printLayout);
+  if (printLayout === 'a4_2up') {
+    // 每两页包进一个 A4 纵向纸张容器
+    container.className = 'preview-container';
+    let sheetsHtml = '';
+    for (let i = 0; i < pagesHtmlList.length; i += 2) {
+      sheetsHtml += `<div class="a4-sheet">${pagesHtmlList[i]}${pagesHtmlList[i + 1] || ''}</div>`;
+    }
+    container.innerHTML = sheetsHtml;
+  } else {
+    // 单页半 A4 独立模式
+    container.className = 'preview-container single-mode';
+    container.innerHTML = pagesHtmlList.join('');
+  }
+
+  // 应用打孔边距类名与 @page 规则
+  applyDynamicPageStyle(marginSide, printLayout);
 }
 
 /* ============================================================
-   动态应用：留白、方向、A4 2-up
+   动态应用：打孔方向 + @page
    ============================================================ */
-function applyDynamicPageStyle(marginSide, orientation, printLayout) {
-  const pages = [...document.querySelectorAll('.buku-page')];
-
+function applyDynamicPageStyle(marginSide, printLayout) {
+  const pages = document.querySelectorAll('.buku-page');
   pages.forEach(p => {
-    p.classList.toggle('portrait', orientation === 'portrait');
-
-    if (marginSide === 'left') {
-      p.style.setProperty('--pad-left', '25mm');
-      p.style.setProperty('--pad-right', '5mm');
-    } else if (marginSide === 'right') {
-      p.style.setProperty('--pad-left', '5mm');
-      p.style.setProperty('--pad-right', '25mm');
-    } else {
-      p.style.setProperty('--pad-left', '25mm');
-      p.style.setProperty('--pad-right', '25mm');
-    }
+    p.classList.remove('punch-left', 'punch-right', 'punch-both');
+    if (marginSide === 'left') p.classList.add('punch-left');
+    else if (marginSide === 'right') p.classList.add('punch-right');
+    else p.classList.add('punch-both');
   });
 
   let styleEl = $('dynamicPrintStyle');
@@ -942,32 +983,10 @@ function applyDynamicPageStyle(marginSide, orientation, printLayout) {
     document.head.appendChild(styleEl);
   }
 
-  let pageSize = orientation === 'portrait' ? '148mm 210mm' : '210mm 148mm';
   if (printLayout === 'a4_2up') {
-    pageSize = orientation === 'portrait' ? 'A4 landscape' : 'A4 portrait';
-  }
-  styleEl.textContent = `@page { size: ${pageSize}; margin: 0; }`;
-
-  const container = $('previewContainer');
-  if (printLayout === 'a4_2up' && pages.length > 0) {
-    container.innerHTML = '';
-    for (let i = 0; i < pages.length; i += 2) {
-      const sheet = document.createElement('div');
-      sheet.className = 'a4-sheet';
-      sheet.style.cssText = orientation === 'portrait'
-        ? 'width:297mm;height:210mm;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:0;background:#fff;box-shadow:0 6px 24px rgba(11,27,48,.14);border:1px solid #cbd5e1;'
-        : 'width:210mm;height:297mm;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:0;background:#fff;box-shadow:0 6px 24px rgba(11,27,48,.14);border:1px solid #cbd5e1;';
-
-      pages[i].style.boxShadow = 'none';
-      pages[i].style.border = 'none';
-      sheet.appendChild(pages[i]);
-      if (pages[i + 1]) {
-        pages[i + 1].style.boxShadow = 'none';
-        pages[i + 1].style.border = 'none';
-        sheet.appendChild(pages[i + 1]);
-      }
-      container.appendChild(sheet);
-    }
+    styleEl.textContent = `@page { size: 210mm 297mm; margin: 0; }`;
+  } else {
+    styleEl.textContent = `@page { size: 210mm 148.5mm; margin: 0; }`;
   }
 }
 
@@ -1000,7 +1019,6 @@ function initNavbar() {
    控件事件
    ============================================================ */
 function initControls() {
-  // 分组 chips 点击切换
   $('groupChips').addEventListener('click', e => {
     const chip = e.target.closest('.chip');
     if (!chip) return;
@@ -1009,7 +1027,6 @@ function initControls() {
     else selectedGroups.add(g);
     chip.classList.toggle('active', selectedGroups.has(g));
 
-    // 若当前处于批量模式，直接刷新预览
     if (previewMode === 'batch') applyStaffFilters();
     else renderPreview();
   });
@@ -1028,7 +1045,6 @@ function initControls() {
     else renderPreview();
   });
 
-  // 搜索
   let searchTimer = null;
   $('staffSearch').addEventListener('input', e => {
     clearTimeout(searchTimer);
@@ -1038,7 +1054,6 @@ function initControls() {
     }, 150);
   });
 
-  // 选中当前筛选（进入批量模式）
   $('selectVisibleBtn').addEventListener('click', () => {
     previewMode = 'batch';
     includeBlankTemplate = false;
@@ -1047,7 +1062,6 @@ function initControls() {
     applyStaffFilters();
   });
 
-  // 全部一起打印
   $('selectAllStaffBtn').addEventListener('click', () => {
     selectedGroups = new Set(allStaff.map(s => s.group));
     searchKeyword = '';
@@ -1060,7 +1074,6 @@ function initControls() {
     applyStaffFilters();
   });
 
-  // + 空白模板
   $('addBlankBtn').addEventListener('click', () => {
     includeBlankTemplate = true;
     previewMode = 'blank';
@@ -1069,7 +1082,6 @@ function initControls() {
     renderPreview();
   });
 
-  // 顶部 NAME 下拉
   $('staffSelect').addEventListener('change', e => {
     const val = e.target.value;
     singleSelectedCode = val;
@@ -1087,15 +1099,11 @@ function initControls() {
     renderPreview();
   });
 
-  // 打印参数变化
-  ['marginSideSelect', 'orientationSelect', 'printLayoutSelect', 'showCodeCheck'].forEach(id => {
+  ['marginSideSelect', 'printLayoutSelect', 'showCodeCheck'].forEach(id => {
     $(id).addEventListener('change', renderPreview);
   });
 
-  // 打印
   $('printBtn').addEventListener('click', () => window.print());
-
-  // 刷新员工
   $('refreshStaffBtn').addEventListener('click', loadStaff);
 }
 
