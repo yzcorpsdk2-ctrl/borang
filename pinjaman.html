@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pinjaman Buku · 员工借粮簿</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<style>
+/* ==================== 基础 ==================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --epf-blue: #1a4f8a; --epf-blue-light: #e8f0fa; --epf-blue-soft: #f4f8fd;
+  --epf-border: #d4e0ee; --epf-border-soft: #e6eef7;
+  --epf-text: #1f2d3d; --epf-muted: #64748b; --epf-bg: #f7fafd;
+  --nav-h: 52px;
+  --nav-bg-1: #0b1b30; --nav-bg-2: #123153; --nav-hover: #16345c;
+  --nav-text: #cbd9ea; --nav-accent: #4d9fff;
+  --dropdown-bg: #ffffff;
+  --dropdown-shadow: 0 8px 24px rgba(16,32,56,.15);
+  --shadow-sm: 0 1px 2px rgba(16,32,56,.05), 0 2px 10px rgba(16,32,56,.05);
+  --shadow-md: 0 8px 24px rgba(16,32,56,.10);
+}
+body {
+  font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--epf-bg); color: var(--epf-text);
+  min-height: 100vh; line-height: 1.5; font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ==================== NAVBAR ==================== */
+.navbar {
+  position: sticky; top: 0; z-index: 200;
+  display: flex; align-items: stretch; flex-wrap: wrap;
+  background: linear-gradient(90deg, var(--nav-bg-1) 0%, var(--nav-bg-2) 100%);
+  padding: 0 1rem; min-height: var(--nav-h);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  border-bottom: 1px solid rgba(77,159,255,0.18);
+}
+.navbar .nav-brand {
+  display: flex; align-items: center; gap: 0.55rem;
+  color: #fff; font-weight: 800; font-size: 0.78rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding-right: 1.1rem; margin-right: 0.5rem;
+  border-right: 1px solid rgba(255,255,255,0.12);
+  white-space: nowrap;
+}
+.navbar .nav-brand .logo {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: linear-gradient(135deg, #4d9fff, #1a4f8a);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 0.85rem; font-weight: 800;
+  box-shadow: 0 2px 6px rgba(77,159,255,0.35);
+}
+.nav-links { display: flex; align-items: stretch; flex-wrap: wrap; gap: 2px; position: relative; }
+.nav-item {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0 0.85rem; min-height: var(--nav-h);
+  color: var(--nav-text); text-decoration: none;
+  font-family: inherit; font-size: 0.73rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  background: transparent; border: none; cursor: pointer;
+  white-space: nowrap; transition: background 0.15s, color 0.15s;
+  position: relative;
+}
+.nav-item:hover, .nav-item.active { background: var(--nav-hover); color: #fff; }
+.nav-item::after {
+  content: ''; position: absolute; left: 0.85rem; right: 0.85rem; bottom: 0;
+  height: 2px; background: var(--nav-accent); transform: scaleX(0);
+  transform-origin: left; transition: transform 0.2s;
+}
+.nav-item:hover::after, .nav-item.active::after { transform: scaleX(1); }
+.nav-back {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; padding: 0 0.6rem;
+  color: var(--nav-text);
+  background: transparent; border: none; cursor: pointer;
+  font-size: 1.1rem; transition: background 0.15s, color 0.15s;
+}
+.nav-back:hover { background: var(--nav-hover); color: #fff; }
+.nav-dropdown { position: relative; display: inline-flex; align-items: stretch; }
+.nav-dropdown > .nav-item { padding-right: 0.55rem; }
+.nav-dropdown > .nav-item .fa-caret-down { font-size: 0.6rem; margin-left: 0.2rem; opacity: 0.7; }
+.dropdown-menu {
+  display: none; position: absolute; top: 100%; left: 0;
+  min-width: 210px; background: var(--dropdown-bg);
+  border-radius: 8px; box-shadow: var(--dropdown-shadow);
+  padding: 0.4rem 0; z-index: 300; border: 1px solid var(--epf-border);
+  animation: fadeSlide 0.15s ease;
+}
+.nav-dropdown.open .dropdown-menu { display: block; }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+.dropdown-menu a {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.48rem 1rem;
+  color: var(--epf-text); text-decoration: none; font-size: 0.78rem;
+  font-weight: 500; transition: background 0.12s; white-space: nowrap;
+}
+.dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
+.dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
+
+.nav-actions {
+  margin-left: auto; align-self: center;
+  display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap;
+}
+.nav-action-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.5rem 0.95rem; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.30);
+  background: rgba(255,255,255,0.08);
+  color: #e7eefb; font-family: inherit; font-size: 0.72rem;
+  font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  cursor: pointer; white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.nav-action-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.55); color: #fff; transform: translateY(-1px); }
+.nav-action-btn.export {
+  background: linear-gradient(135deg, #0f7a54 0%, #0c6a48 100%);
+  border-color: transparent; color: #fff;
+  box-shadow: 0 3px 12px rgba(15,122,84,0.38);
+}
+.nav-action-btn.export:hover { filter: brightness(1.12); border-color: transparent; }
+
+/* ==================== TOPBAR ==================== */
+.topbar {
+  position: sticky; top: var(--nav-h); z-index: 100;
+  background: #ffffff; border-bottom: 1px solid var(--epf-border);
+  padding: 0.65rem 1.5rem;
+  display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center;
+  box-shadow: 0 1px 2px rgba(26,79,138,0.04);
+}
+.topbar .brand {
+  font-weight: 700; font-size: 0.95rem; color: var(--epf-blue);
+  display: flex; align-items: center; gap: 0.6rem;
+  margin-right: 0.5rem; letter-spacing: -0.01em;
+}
+.topbar .brand .logo {
+  width: 32px; height: 32px; background: var(--epf-blue); border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 0.95rem; font-weight: 800;
+}
+.btn {
+  background: #ffffff; border: 1px solid var(--epf-border);
+  padding: 0.42rem 0.85rem; border-radius: 5px; font-size: 0.78rem;
+  font-weight: 600; cursor: pointer; color: var(--epf-blue);
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  transition: all 0.15s ease; white-space: nowrap; font-family: inherit;
+}
+.btn:hover { background: var(--epf-blue-soft); border-color: #b8cfe8; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-success { background: #0f7a54; border: 1px solid #0f7a54; color: #fff; }
+.btn-success:hover { background: #0c6a48; border-color: #0c6a48; }
+.btn-dark { background: #1a4f8a; border: 1px solid #1a4f8a; color: #fff; }
+.btn-dark:hover { background: #143e6d; }
+.sync-badge {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  background: var(--epf-blue-soft); border: 1px solid var(--epf-border-soft);
+  padding: 0.3rem 0.7rem; border-radius: 20px;
+  font-size: 0.68rem; font-weight: 600; color: var(--epf-muted);
+  white-space: nowrap;
+}
+.sync-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: #9db8d2; transition: background 0.2s; }
+.sync-badge.ok .dot { background: #22c55e; }
+.sync-badge.busy .dot { background: #f59e0b; animation: pulse 1s infinite; }
+.sync-badge.err .dot { background: #ef4444; }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(245,158,11,.7); }
+  70% { box-shadow: 0 0 0 7px rgba(245,158,11,0); }
+  100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); }
+}
+
+/* ==================== CONTROL PANEL ==================== */
+.control-panel {
+  max-width: 1400px; margin: 0.85rem auto 0; padding: 0 1.5rem;
+  display: flex; flex-direction: column; gap: 0.7rem;
+}
+.panel-card {
+  background: #fff; border: 1px solid var(--epf-border); border-radius: 10px;
+  padding: 0.75rem 0.95rem; box-shadow: var(--shadow-sm);
+  display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center;
+}
+.control-group {
+  display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;
+}
+.control-group > label {
+  font-size: 0.72rem; font-weight: 700; color: var(--epf-muted);
+  text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
+}
+.search-box { position: relative; flex: 1 1 200px; min-width: 180px; max-width: 300px; }
+.search-box input {
+  width: 100%; padding: 0.42rem 0.75rem 0.42rem 1.9rem;
+  border: 1px solid var(--epf-border); border-radius: 6px;
+  font-size: 0.8rem; font-family: inherit; color: var(--epf-text); background: #fff;
+}
+.search-box input:focus { outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,0.10); }
+.search-box i { position: absolute; left: 0.65rem; top: 50%; transform: translateY(-50%); color: var(--epf-muted); font-size: 0.78rem; }
+
+select.ctrl-select {
+  padding: 0.4rem 0.65rem; border: 1px solid var(--epf-border); border-radius: 5px;
+  font-family: inherit; font-size: 0.78rem; color: var(--epf-text);
+  background: #fff; font-weight: 600; cursor: pointer;
+}
+select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
+
+/* Group chips */
+.group-chips {
+  display: flex; flex-wrap: wrap; gap: 5px; align-items: center; flex: 1;
+}
+.chip {
+  padding: 3px 10px; border-radius: 20px;
+  border: 1px solid var(--epf-border); background: #fff;
+  font-size: 0.72rem; font-family: inherit; font-weight: 600;
+  color: var(--epf-muted); cursor: pointer; transition: 0.12s; user-select: none; white-space: nowrap;
+}
+.chip:hover { border-color: var(--epf-blue); color: var(--epf-blue); }
+.chip.active { background: var(--epf-blue); color: #fff; border-color: var(--epf-blue); }
+
+/* Selection summary */
+.selection-bar {
+  display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+  font-size: 0.78rem; color: var(--epf-muted);
+}
+.selection-bar strong { color: var(--epf-blue); font-size: 0.9rem; }
+
+/* ==================== PREVIEW AREA ==================== */
+.preview-container {
+  max-width: 1400px; margin: 0.85rem auto 2rem; padding: 0 1.5rem;
+  display: flex; flex-direction: column; align-items: center; gap: 18px;
+}
+.page-counter {
+  font-size: 0.72rem; color: var(--epf-muted); font-weight: 600;
+  background: #eef4fb; padding: 2px 10px; border-radius: 12px;
+  border: 1px solid var(--epf-border-soft);
+}
+
+/* ==================== BUKU PAGE (A5) ==================== */
+/* 默认 A5 横向：210mm × 148mm；留白通过 CSS 变量控制 */
+.buku-page {
+  --pad-left: 25mm;
+  --pad-right: 5mm;
+  --pad-top: 5mm;
+  --pad-bottom: 5mm;
+  width: 210mm;
+  height: 148mm;
+  background: #ffffff;
+  padding: var(--pad-top) var(--pad-right) var(--pad-bottom) var(--pad-left);
+  box-shadow: 0 6px 24px rgba(11,27,48,.14);
+  border: 1px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Times New Roman', Times, Georgia, serif;
+  color: #000;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 纵向 A5 切换 */
+.buku-page.portrait {
+  width: 148mm;
+  height: 210mm;
+  --pad-top: 6mm;
+  --pad-bottom: 6mm;
+}
+
+/* 内部黑色大外框 */
+.buku-frame {
+  width: 100%;
+  height: 100%;
+  border: 1.8px solid #000;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+/* 顶部 NAME 行（图1样式：灰底通栏，左侧 NAME:，姓名居中） */
+.buku-header {
+  height: 14.5mm;
+  flex-shrink: 0;
+  background: #d9d9d9;
+  border-bottom: 1.8px solid #000;
+  display: flex;
+  align-items: center;
+  padding: 0 4mm;
+  position: relative;
+}
+.buku-header .label-name {
+  font-size: 14pt;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  z-index: 1;
+}
+.buku-header .staff-name {
+  position: absolute;
+  left: 20mm;
+  right: 4mm;
+  text-align: center;
+  font-size: 16pt;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+.buku-header .staff-code {
+  position: absolute;
+  right: 3mm;
+  bottom: 1mm;
+  font-size: 7.5pt;
+  font-family: Arial, sans-serif;
+  font-weight: 600;
+  color: #333;
+}
+
+/* 8格记录区：4行 × 2列 */
+.buku-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(4, 1fr);
+  min-height: 0;
+}
+
+.record-box {
+  display: flex;
+  border-bottom: 1.6px solid #000;
+  min-height: 0;
+}
+/* 左右两列中间分隔线 */
+.record-box:nth-child(odd) {
+  border-right: 1.8px solid #000;
+}
+/* 最后一行去掉底边框（由外框提供） */
+.record-box:nth-child(7),
+.record-box:nth-child(8) {
+  border-bottom: none;
+}
+
+/* 记录格内左侧标签列 */
+.record-labels {
+  width: 27mm;
+  flex-shrink: 0;
+  border-right: 1.2px solid #000;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+}
+.buku-page.portrait .record-labels {
+  width: 22mm;
+}
+
+/* 记录格内右侧书写区 */
+.record-fields {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 每个小行：TARIKH / PINJAM AMOUNT / SIGNATURE */
+.record-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  border-bottom: 1px dotted #222;
+}
+.record-row:last-child {
+  border-bottom: none;
+}
+
+.label-cell {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 1.5mm;
+  font-size: 8.5pt;
+  font-weight: 700;
+  line-height: 1.15;
+  text-transform: uppercase;
+  border-bottom: 1px dotted #222;
+}
+.record-labels .label-cell:last-child {
+  border-bottom: none;
+}
+.buku-page.portrait .label-cell {
+  font-size: 7.5pt;
+  padding: 0 1mm;
+}
+
+.field-cell {
+  flex: 1;
+  height: 100%;
+}
+
+/* ==================== MODAL ==================== */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  display: none; align-items: center; justify-content: center;
+  padding: 1rem; background: rgba(11,27,48,.55);
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #fff; border-radius: 12px; width: 100%; max-width: 520px;
+  max-height: 90vh; display: flex; flex-direction: column;
+  box-shadow: 0 24px 60px rgba(11,27,48,.35);
+  animation: fadeSlide .18s ease;
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .85rem 1.1rem; border-bottom: 1px solid var(--epf-border-soft);
+}
+.modal-head h3 { font-size: .92rem; color: var(--epf-blue); display: flex; align-items: center; gap: .45rem; }
+.modal-close {
+  border: none; background: transparent; font-size: 1.35rem; line-height: 1;
+  color: var(--epf-muted); cursor: pointer; padding: 0 .2rem;
+}
+.modal-close:hover { color: #dc2626; }
+.modal-body { padding: .9rem 1.1rem; overflow-y: auto; display: flex; flex-direction: column; gap: .75rem; }
+.modal-foot {
+  display: flex; justify-content: flex-end; gap: .5rem;
+  padding: .75rem 1.1rem; border-top: 1px solid var(--epf-border-soft);
+  background: #fbfdff; border-radius: 0 0 12px 12px;
+}
+.form-row { display: flex; flex-direction: column; gap: .35rem; }
+.form-row label { font-size: .72rem; font-weight: 700; color: var(--epf-muted); text-transform: uppercase; }
+.form-row input {
+  width: 100%; padding: .45rem .65rem; border: 1px solid var(--epf-border);
+  border-radius: 6px; font-size: .82rem; font-family: inherit;
+}
+.form-row input:focus { outline: none; border-color: var(--epf-blue); }
+
+/* ==================== PRINT CSS ==================== */
+@media print {
+  html, body {
+    background: #fff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  .navbar, .topbar, .control-panel, .no-print, .modal-overlay {
+    display: none !important;
+  }
+  .preview-container {
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    display: block !important;
+    max-width: none !important;
+  }
+  .buku-page {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+  }
+  .buku-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  /* A4 一纸两页容器 */
+  .a4-sheet {
+    width: 210mm;
+    height: 297mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    page-break-after: always;
+    break-after: page;
+    overflow: hidden;
+  }
+  .a4-sheet:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  .a4-sheet .buku-page {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
+
+@media (max-width: 900px) {
+  .preview-container { padding: 0 0.5rem; }
+  .buku-page { transform-origin: top center; transform: scale(0.75); margin-bottom: -30mm; }
+}
+@media (max-width: 768px) {
+  .navbar { padding: 0 0.5rem; }
+  .navbar .nav-brand .brand-text { display: none; }
+  .nav-item { padding: 0 0.55rem; font-size: 0.66rem; }
+  .nav-action-btn span { display: none; }
+  .topbar { padding: 0.6rem 0.8rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+  <div class="nav-brand"><span class="logo">G</span><span class="brand-text">GIN_Hya</span></div>
+  <div class="nav-links" id="navLinks">
+    <button class="nav-back" id="backBtn" title="Kembali">⏎</button>
+
+    <!-- FILE：总汇全部跳转按钮 -->
+    <div class="nav-dropdown" id="filesDropdown">
+      <button class="nav-item" data-dropdown-toggle="files">FILE <i class="fas fa-caret-down"></i></button>
+      <div class="dropdown-menu">
+        <a href="pinjaman.html">📘 PINJAMAN BUKU</a>
+        <a href="openrental.html">🏠 OPEN RENTAL INV</a>
+        <a href="checklist.html">✅ CHECKLIST</a>
+        <div class="divider"></div>
+        <a href="invoices.html">🧾 INVOICES</a>
+        <a href="daysum.html">📅 DAILY SUMMARY</a>
+        <a href="monthsum.html">📊 MONTHLY SUMMARY</a>
+        <div class="divider"></div>
+        <a href="sup.html">🏢 SUPPLIER</a>
+        <a href="tp.html">💳 TYPE PAYMENT</a>
+        <a href="te.html">📂 TYPE EXPENSES</a>
+        <a href="invcloudbase.html">🔗 INVOICES BACKUP URL</a>
+        <div class="divider"></div>
+        <a href="company.html">🏭 COMPANY DETAIL</a>
+      </div>
+    </div>
+
+    <!-- 主菜单 -->
+    <a class="nav-item active" href="pinjaman.html">PINJAMAN BUKU</a>
+    <a class="nav-item" href="openrental.html">OPEN RENTAL INV</a>
+    <a class="nav-item" href="checklist.html">CHECKLIST</a>
+
+    <!-- LETTLE 下拉：121.html ~ 128.html -->
+    <div class="nav-dropdown" id="lettleDropdown">
+      <button class="nav-item" data-dropdown-toggle="lettle">LETTLE <i class="fas fa-caret-down"></i></button>
+      <div class="dropdown-menu">
+        <a href="121.html">📄 121</a>
+        <a href="122.html">📄 122</a>
+        <a href="123.html">📄 123</a>
+        <a href="124.html">📄 124</a>
+        <a href="125.html">📄 125</a>
+        <a href="126.html">📄 126</a>
+        <a href="127.html">📄 127</a>
+        <a href="128.html">📄 128</a>
+      </div>
+    </div>
+
+    <!-- URL BACKUP 下拉：221.html ~ 228.html -->
+    <div class="nav-dropdown" id="backupDropdown">
+      <button class="nav-item" data-dropdown-toggle="backup">URL BACKUP <i class="fas fa-caret-down"></i></button>
+      <div class="dropdown-menu">
+        <a href="221.html">🔗 221</a>
+        <a href="222.html">🔗 222</a>
+        <a href="223.html">🔗 223</a>
+        <a href="224.html">🔗 224</a>
+        <a href="225.html">🔗 225</a>
+        <a href="226.html">🔗 226</a>
+        <a href="227.html">🔗 227</a>
+        <a href="228.html">🔗 228</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-actions">
+    <button class="nav-action-btn" id="apiConfigBtn" type="button" title="设置 Staff API URL">
+      <i class="fas fa-cog"></i><span>API</span>
+    </button>
+    <button class="nav-action-btn" id="refreshStaffBtn" type="button" title="刷新员工列表">
+      <i class="fas fa-sync-alt"></i><span>REFRESH</span>
+    </button>
+    <button class="nav-action-btn export" id="printBtn" type="button" title="打印借粮簿">
+      <i class="fas fa-print"></i><span>PRINT</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ================= TOPBAR ================= -->
+<div class="topbar">
+  <div class="brand"><div class="logo">P</div> Pinjaman Buku · 员工借粮簿</div>
+  <span style="width:1px;height:22px;background:var(--epf-border);margin:0 6px;"></span>
+
+  <div class="control-group">
+    <label><i class="fas fa-user"></i> 单个员工姓名:</label>
+    <select id="staffSelect" class="ctrl-select" style="min-width:210px;">
+      <option value="__BLANK__">（空白姓名 · 手写用）</option>
+    </select>
+  </div>
+
+  <span style="flex:1;"></span>
+
+  <span class="sync-badge" id="syncBadge">
+    <span class="dot"></span><span id="syncBadgeText">准备中...</span>
+  </span>
+</div>
+
+<!-- ================= CONTROL PANEL ================= -->
+<div class="control-panel">
+  <!-- 第一行：分组多选 + 搜索 + 打印设置 -->
+  <div class="panel-card">
+    <div class="control-group" style="flex:1 1 100%;">
+      <label><i class="fas fa-layer-group"></i> GROUPNAME 分组（可多选）:</label>
+      <div class="group-chips" id="groupChips">
+        <span style="font-size:0.75rem;color:#94a3b8;">加载中...</span>
+      </div>
+      <button class="btn" type="button" id="selectAllGroupsBtn" title="全选分组">全选组</button>
+      <button class="btn" type="button" id="clearGroupsBtn" title="清空分组">清空组</button>
+    </div>
+  </div>
+
+  <!-- 第二行：搜索 + 员工勾选 + 打印参数 -->
+  <div class="panel-card">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" id="staffSearch" placeholder="搜索员工姓名 / Code...">
+    </div>
+
+    <button class="btn" type="button" id="selectVisibleBtn"><i class="fas fa-check-square"></i> 选中当前筛选</button>
+    <button class="btn" type="button" id="selectAllStaffBtn"><i class="fas fa-users"></i> 全部一起打印</button>
+    <button class="btn" type="button" id="clearStaffBtn"><i class="fas fa-eraser"></i> 清空选择</button>
+    <button class="btn" type="button" id="addBlankBtn"><i class="fas fa-file"></i> + 空白模板</button>
+
+    <span style="width:1px;height:20px;background:var(--epf-border);"></span>
+
+    <!-- 打孔留白选择 -->
+    <div class="control-group">
+      <label><i class="fas fa-circle-notch"></i> 打孔留白:</label>
+      <select id="marginSideSelect" class="ctrl-select">
+        <option value="left" selected>左侧 2.5cm（右侧填满）</option>
+        <option value="right">右侧 2.5cm（左侧填满）</option>
+        <option value="both">左右两侧各 2.5cm</option>
+      </select>
+    </div>
+
+    <!-- 方向选择 -->
+    <div class="control-group">
+      <label><i class="fas fa-compress-arrows-alt"></i> 方向:</label>
+      <select id="orientationSelect" class="ctrl-select">
+        <option value="landscape" selected>A5 横向 (210×148mm)</option>
+        <option value="portrait">A5 纵向 (148×210mm)</option>
+      </select>
+    </div>
+
+    <!-- 纸张排版 -->
+    <div class="control-group">
+      <label><i class="fas fa-file-alt"></i> 打印排版:</label>
+      <select id="printLayoutSelect" class="ctrl-select">
+        <option value="a5" selected>A5 单页独立</option>
+        <option value="a4_2up">A4 一纸两页 (2-up)</option>
+      </select>
+    </div>
+
+    <!-- 是否显示 Code -->
+    <div class="control-group">
+      <label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;">
+        <input type="checkbox" id="showCodeCheck"> 显示Code
+      </label>
+    </div>
+  </div>
+
+  <!-- 统计栏 -->
+  <div class="selection-bar">
+    <span>当前已选员工：<strong id="selectedCount">0</strong> 人</span>
+    <span>|</span>
+    <span>生成借粮簿页数：<strong id="pageCount">0</strong> 页</span>
+    <span>|</span>
+    <span id="printModeHint" style="color:#64748b;">提示：空白姓名页不计入员工数，但会一起打印</span>
+  </div>
+</div>
+
+<!-- ================= PREVIEW CONTAINER ================= -->
+<div class="preview-container" id="previewContainer">
+  <!-- 动态生成借粮簿页面 -->
+</div>
+
+<!-- ================= API SETTINGS MODAL ================= -->
+<div class="modal-overlay" id="apiModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><i class="fas fa-link"></i> Staff API URL 设置</h3>
+      <button class="modal-close" type="button" data-close="apiModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label for="apiUrlInput">Apps Script Web App URL（员工 STAFF LOGIN RECORD）</label>
+        <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+        <span style="font-size:0.7rem;color:#64748b;">
+          留空或使用默认地址。修改后会保存在浏览器 localStorage，仅影响本机。
+        </span>
+      </div>
+      <div class="form-row">
+        <label>当前状态</label>
+        <div id="apiStatusText" style="font-size:0.78rem;color:#1a4f8a;"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="apiModal">取消</button>
+      <button class="btn btn-success" type="button" id="saveApiBtn">保存并重载</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   配置区
+   ============================================================ */
+// 默认使用原 Apps Script URL（与 staffinfo.html 相同部署）
+// 若您有独立的 salarysystem Apps Script URL，可在页面右上角 API 按钮里修改
+const DEFAULT_STAFF_API_URL = 'https://script.google.com/macros/s/AKfycbwOgogYMOXUll2uyN1DkOlTjx79JWqr075cDZw02IkzjfPpXRVYoMruvpyR1Dmq6I5z/exec';
+
+let staffApiUrl = '';
+let allStaff = [];         // { code, name, group }
+let filteredStaff = [];    // 经分组+搜索过滤后的员工
+let selectedStaffCodes = new Set(); // 选中的员工 Code
+let selectedGroups = new Set();     // 选中的 GROUPNAME
+let includeBlankTemplate = false;   // 是否额外加入空白模板页
+let searchKeyword = '';
+
+/* ============================================================
+   工具函数
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function setBadge(state, text) {
+  const b = $('syncBadge'), t = $('syncBadgeText');
+  if (!b || !t) return;
+  b.className = 'sync-badge ' + (state || '');
+  t.textContent = text;
+}
+
+function getApiUrl() {
+  try {
+    const saved = localStorage.getItem('pinjamanStaffApiUrl');
+    if (saved && saved.trim()) return saved.trim();
+  } catch (e) {}
+  return DEFAULT_STAFF_API_URL;
+}
+
+/* ============================================================
+   API 请求
+   ============================================================ */
+async function fetchStaffData() {
+  const url = getApiUrl();
+  if (!url) throw new Error('未设置 Staff API URL');
+
+  // 优先尝试新版专用 action=getPinjamanStaff
+  // 若旧版 Apps Script 不认识该 action，会自动回退 getData / getAll
+  const tryActions = ['getPinjamanStaff', 'getData', 'getAll'];
+
+  for (const action of tryActions) {
+    try {
+      const target = new URL(url);
+      target.searchParams.set('action', action);
+      target.searchParams.set('_t', Date.now());
+
+      const res = await fetch(target.toString());
+      if (!res.ok) continue;
+      const json = await res.json();
+
+      // 情况1：新版 getPinjamanStaff 直接返回 { result:'success', data:[...] }
+      if (action === 'getPinjamanStaff' && json && json.result === 'success' && Array.isArray(json.data)) {
+        return parseStaffRows(json.data);
+      }
+
+      // 情况2：getData / getAll 返回 { result:'success', data:[...对象数组...] }
+      if (json && (json.result === 'success' || json.status === 'success') && Array.isArray(json.data)) {
+        const parsed = parseStaffRows(json.data);
+        if (parsed.length > 0) return parsed;
+      }
+
+      // 情况3：直接返回数组
+      if (Array.isArray(json)) {
+        const parsed = parseStaffRows(json);
+        if (parsed.length > 0) return parsed;
+      }
+    } catch (err) {
+      // 继续尝试下一个 action
+      console.warn('Action failed:', action, err);
+    }
+  }
+  throw new Error('无法读取员工数据（请检查 API URL 或 Apps Script 是否已更新）');
+}
+
+function parseStaffRows(rows) {
+  const out = [];
+  const seen = new Set();
+
+  rows.forEach(r => {
+    if (!r || typeof r !== 'object') return;
+
+    // 不区分大小写查找字段
+    const getVal = (keys) => {
+      const foundKey = Object.keys(r).find(k =>
+        keys.some(target => k.trim().toUpperCase() === target.toUpperCase())
+      );
+      return foundKey ? String(r[foundKey] ?? '').trim() : '';
+    };
+
+    const situation = getVal(['Situation', 'STATUS']).toUpperCase();
+    if (situation !== 'ACTIVE') return; // 只取 ACTIVE
+
+    const code = getVal(['Code', 'CODE', 'StaffCode', 'STAFFCODE']);
+    const name = getVal(['Name', 'NAME', 'StaffName', 'STAFFNAME', 'FullName']);
+    const group = getVal(['GROUPNAME', 'GroupName', 'Group', 'GROUP']) || 'UNGROUPED';
+
+    if (!name && !code) return;
+
+    const key = (code || name).toUpperCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+
+    out.push({
+      code: code || '-',
+      name: name || code,
+      group: group
+    });
+  });
+
+  // 按 Group 再按 Name 排序
+  out.sort((a, b) => {
+    const g = a.group.localeCompare(b.group);
+    return g !== 0 ? g : a.name.localeCompare(b.name);
+  });
+
+  return out;
+}
+
+/* ============================================================
+   加载员工并初始化 UI
+   ============================================================ */
+async function loadStaff() {
+  setBadge('busy', '读取 ACTIVE 员工...');
+  $('previewContainer').innerHTML = `
+    <div style="padding:2rem;text-align:center;color:#64748b;">
+      <i class="fas fa-spinner fa-spin" style="font-size:1.5rem;color:#1a4f8a;"></i>
+      <div style="margin-top:8px;">正在连接 Staff 数据库...</div>
+    </div>`;
+
+  try {
+    const list = await fetchStaffData();
+    allStaff = list;
+    selectedStaffCodes.clear();
+    selectedGroups.clear();
+
+    // 默认全选所有组
+    const groups = [...new Set(allStaff.map(s => s.group))];
+    groups.forEach(g => selectedGroups.add(g));
+
+    // 默认全选所有 ACTIVE 员工
+    allStaff.forEach(s => selectedStaffCodes.add(s.code));
+
+    renderGroupChips();
+    renderStaffSelectOptions();
+    applyStaffFilters();
+    setBadge('ok', `已加载 ${allStaff.length} 位 ACTIVE 员工`);
+  } catch (err) {
+    console.error(err);
+    setBadge('err', '读取失败');
+    // 回退演示数据以便页面仍可操作，同时提示错误
+    allStaff = [
+      { code: 'S001', name: 'LEONG MAN YEE', group: 'GROUP A' },
+      { code: 'S002', name: 'CHAN TAI MING', group: 'GROUP A' },
+      { code: 'S003', name: 'AHMAD BIN ALI', group: 'GROUP B' },
+      { code: 'S004', name: 'SITI NURHALIZA', group: 'GROUP B' }
+    ];
+    selectedGroups = new Set(allStaff.map(s => s.group));
+    selectedStaffCodes = new Set(allStaff.map(s => s.code));
+    renderGroupChips();
+    renderStaffSelectOptions();
+    applyStaffFilters();
+    setBadge('err', '离线演示模式（API未响应）');
+  }
+}
+
+/* ============================================================
+   分组 Chips 渲染
+   ============================================================ */
+function renderGroupChips() {
+  const wrap = $('groupChips');
+  const groups = [...new Set(allStaff.map(s => s.group))].sort();
+
+  if (!groups.length) {
+    wrap.innerHTML = '<span style="font-size:0.75rem;color:#94a3b8;">无分组</span>';
+    return;
+  }
+
+  wrap.innerHTML = groups.map(g => {
+    const active = selectedGroups.has(g) ? 'active' : '';
+    const count = allStaff.filter(s => s.group === g).length;
+    return `<button type="button" class="chip ${active}" data-group="${esc(g)}">${esc(g)} (${count})</button>`;
+  }).join('');
+}
+
+/* ============================================================
+   顶部单个员工下拉（含空白姓名）
+   ============================================================ */
+function renderStaffSelectOptions() {
+  const sel = $('staffSelect');
+  const cur = sel.value;
+
+  const opts = ['<option value="__BLANK__">（空白姓名 · 手写用）</option>'];
+  allStaff.forEach(s => {
+    opts.push(`<option value="${esc(s.code)}">${esc(s.name)}${s.code !== '-' ? ' (' + esc(s.code) + ')' : ''}</option>`);
+  });
+  sel.innerHTML = opts.join('');
+  if ([...sel.options].some(o => o.value === cur)) {
+    sel.value = cur;
+  }
+}
+
+/* ============================================================
+   过滤逻辑（分组多选 + 搜索）
+   ============================================================ */
+function applyStaffFilters() {
+  const q = searchKeyword.trim().toLowerCase();
+
+  filteredStaff = allStaff.filter(s => {
+    if (!selectedGroups.has(s.group)) return false;
+    if (!q) return true;
+    return s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || s.group.toLowerCase().includes(q);
+  });
+
+  renderPreview();
+}
+
+/* ============================================================
+   生成单页 Buku HTML（严格按图1结构）
+   ============================================================ */
+function buildBukuPageHTML(staff, isBlank, showCode) {
+  const displayName = isBlank ? '' : staff.name;
+  const displayCode = (!isBlank && showCode && staff.code && staff.code !== '-') ? staff.code : '';
+
+  // 8个记录格（4行 × 2列）
+  let boxesHtml = '';
+  for (let i = 0; i < 8; i++) {
+    boxesHtml += `
+      <div class="record-box">
+        <div class="record-labels">
+          <div class="label-cell">TARIKH:</div>
+          <div class="label-cell">PINJAM<br>AMOUNT:</div>
+          <div class="label-cell">SIGNATURE:</div>
+        </div>
+        <div class="record-fields">
+          <div class="record-row"><div class="field-cell"></div></div>
+          <div class="record-row"><div class="field-cell"></div></div>
+          <div class="record-row"><div class="field-cell"></div></div>
+        </div>
+      </div>`;
+  }
+
+  return `
+    <div class="buku-page">
+      <div class="buku-frame">
+        <div class="buku-header">
+          <div class="label-name">NAME:</div>
+          <div class="staff-name">${esc(displayName)}</div>
+          ${displayCode ? `<div class="staff-code">${esc(displayCode)}</div>` : ''}
+        </div>
+        <div class="buku-grid">
+          ${boxesHtml}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   渲染预览页面
+   ============================================================ */
+function renderPreview() {
+  const container = $('previewContainer');
+  const showCode = $('showCodeCheck').checked;
+  const marginSide = $('marginSideSelect').value;
+  const orientation = $('orientationSelect').value;
+  const printLayout = $('printLayoutSelect').value;
+
+  // 决定要打印哪些员工：
+  // 如果顶部下拉选中了某个具体员工，则只打印该单个员工；如果选空白，则只打印空白页。
+  // 但若用户在下方批量勾选/筛选，则以批量/筛选为准。
+  const staffSel = $('staffSelect').value;
+  let targetStaffList = [];
+  let blankPageCount = 0;
+
+  if (staffSel === '__BLANK__') {
+    // 检查是否只选了单个员工下拉模式：如果用户点了批量按钮，selectedStaffCodes 可能包含多人
+    // 若顶部是空白，默认只生成空白页；除非用户明确在下方选了人且点了“选中当前筛选”
+    if (selectedStaffCodes.size === 1) {
+      const onlyCode = [...selectedStaffCodes][0];
+      const found = allStaff.find(s => s.code === onlyCode);
+      if (found) targetStaffList = [found];
+      else blankPageCount = 1;
+    } else if (selectedStaffCodes.size === 0) {
+      blankPageCount = 1;
+    } else {
+      // 多人
+      targetStaffList = allStaff.filter(s => selectedStaffCodes.has(s.code));
+    }
+  } else {
+    // 顶部选中了具体员工 Code
+    const found = allStaff.find(s => s.code === staffSel);
+    if (found) {
+      targetStaffList = [found];
+    } else {
+      targetStaffList = allStaff.filter(s => selectedStaffCodes.has(s.code));
+    }
+  }
+
+  // 如果 includeBlankTemplate 为 true，则额外附加空白页
+  if (includeBlankTemplate) blankPageCount = Math.max(blankPageCount, 1);
+
+  // 统计与显示
+  $('selectedCount').textContent = targetStaffList.length;
+  $('pageCount').textContent = targetStaffList.length + blankPageCount;
+
+  if (targetStaffList.length === 0 && blankPageCount === 0) {
+    container.innerHTML = `
+      <div style="padding:2.5rem;text-align:center;color:#94a3b8;background:#fff;border-radius:10px;border:1px solid #d4e0ee;width:100%;max-width:600px;">
+        <i class="fas fa-inbox" style="font-size:1.8rem;margin-bottom:8px;display:block;"></i>
+        没有可显示的借粮簿页面。请勾选分组、选择员工，或点击「+ 空白模板」。
+      </div>`;
+    applyDynamicPageStyle(marginSide, orientation, printLayout);
+    return;
+  }
+
+  let pagesHtml = '';
+  // 生成空白页（如果有）
+  if (blankPageCount > 0) {
+    pagesHtml += buildBukuPageHTML({ code:'', name:'', group:'' }, true, showCode);
+  }
+  // 生成员工页
+  targetStaffList.forEach(s => {
+    pagesHtml += buildBukuPageHTML(s, false, showCode);
+  });
+
+  // 应用方向类名与留白样式
+  container.innerHTML = pagesHtml;
+  applyDynamicPageStyle(marginSide, orientation, printLayout);
+}
+
+/* ============================================================
+   动态应用：留白方向、A5横/竖、A4 2-up
+   ============================================================ */
+function applyDynamicPageStyle(marginSide, orientation, printLayout) {
+  const pages = document.querySelectorAll('.buku-page');
+
+  pages.forEach(p => {
+    // 方向
+    p.classList.toggle('portrait', orientation === 'portrait');
+
+    // 留白
+    if (marginSide === 'left') {
+      p.style.setProperty('--pad-left', '25mm');
+      p.style.setProperty('--pad-right', '5mm');
+    } else if (marginSide === 'right') {
+      p.style.setProperty('--pad-left', '5mm');
+      p.style.setProperty('--pad-right', '25mm');
+    } else {
+      p.style.setProperty('--pad-left', '25mm');
+      p.style.setProperty('--pad-right', '25mm');
+    }
+  });
+
+  // 动态注入 @page 规则
+  let styleEl = $('dynamicPrintStyle');
+  if (!styleEl) {
+    styleEl = document.createElement('style');
+    styleEl.id = 'dynamicPrintStyle';
+    document.head.appendChild(styleEl);
+  }
+
+  let pageSize = '210mm 148mm';
+  if (orientation === 'portrait') pageSize = '148mm 210mm';
+  if (printLayout === 'a4_2up') {
+    // A4 一纸两页：若为横向A5，则两张叠在A4纵向；若为纵向A5，则两张并排在A4横向
+    pageSize = (orientation === 'portrait') ? 'A4 landscape' : 'A4 portrait';
+  }
+
+  styleEl.textContent = `@page { size: ${pageSize}; margin: 0; }`;
+
+  // 如果是 A4 一纸两页，在预览区用 .a4-sheet 包裹（仅打印或预览提示）
+  const container = $('previewContainer');
+  if (printLayout === 'a4_2up' && pages.length > 0 && !container.querySelector('.a4-sheet')) {
+    // 把每两个 .buku-page 包进一个 .a4-sheet
+    const list = [...pages];
+    container.innerHTML = '';
+    for (let i = 0; i < list.length; i += 2) {
+      const sheet = document.createElement('div');
+      sheet.className = 'a4-sheet';
+      sheet.style.cssText = orientation === 'portrait'
+        ? 'width:297mm;height:210mm;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:0;background:#fff;box-shadow:0 6px 24px rgba(11,27,48,.14);border:1px solid #cbd5e1;'
+        : 'width:210mm;height:297mm;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:0;background:#fff;box-shadow:0 6px 24px rgba(11,27,48,.14);border:1px solid #cbd5e1;';
+      list[i].style.boxShadow = 'none';
+      list[i].style.border = 'none';
+      sheet.appendChild(list[i]);
+      if (list[i + 1]) {
+        list[i + 1].style.boxShadow = 'none';
+        list[i + 1].style.border = 'none';
+        sheet.appendChild(list[i + 1]);
+      }
+      container.appendChild(sheet);
+    }
+  }
+}
+
+/* ============================================================
+   事件绑定
+   ============================================================ */
+function initNavbar() {
+  const backBtn = $('backBtn');
+  if (backBtn) backBtn.addEventListener('click', e => { e.preventDefault(); window.history.back(); });
+
+  document.querySelectorAll('[data-dropdown-toggle]').forEach(toggle => {
+    toggle.addEventListener('click', e => {
+      e.stopPropagation();
+      const id = toggle.getAttribute('data-dropdown-toggle');
+      document.querySelectorAll('.nav-dropdown.open').forEach(dd => {
+        if (dd.id !== id + 'Dropdown') dd.classList.remove('open');
+      });
+      const wrapper = toggle.closest('.nav-dropdown');
+      if (wrapper) wrapper.classList.toggle('open');
+    });
+  });
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.nav-dropdown'))
+      document.querySelectorAll('.nav-dropdown.open').forEach(dd => dd.classList.remove('open'));
+  });
+}
+
+function initControls() {
+  // 分组 chips
+  $('groupChips').addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    const g = chip.dataset.group;
+    if (selectedGroups.has(g)) selectedGroups.delete(g);
+    else selectedGroups.add(g);
+    chip.classList.toggle('active', selectedGroups.has(g));
+    applyStaffFilters();
+  });
+
+  $('selectAllGroupsBtn').addEventListener('click', () => {
+    allStaff.forEach(s => selectedGroups.add(s.group));
+    renderGroupChips();
+    applyStaffFilters();
+  });
+
+  $('clearGroupsBtn').addEventListener('click', () => {
+    selectedGroups.clear();
+    renderGroupChips();
+    applyStaffFilters();
+  });
+
+  // 搜索
+  let searchTimer = null;
+  $('staffSearch').addEventListener('input', e => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      searchKeyword = e.target.value;
+      applyStaffFilters();
+    }, 150);
+  });
+
+  // 选中当前筛选
+  $('selectVisibleBtn').addEventListener('click', () => {
+    selectedStaffCodes.clear();
+    filteredStaff.forEach(s => selectedStaffCodes.add(s.code));
+    $('staffSelect').value = selectedStaffCodes.size === 1
+      ? [...selectedStaffCodes][0]
+      : '__BLANK__';
+    renderPreview();
+  });
+
+  // 全部一起打印
+  $('selectAllStaffBtn').addEventListener('click', () => {
+    allStaff.forEach(s => selectedGroups.add(s.group));
+    selectedStaffCodes = new Set(allStaff.map(s => s.code));
+    includeBlankTemplate = false;
+    renderGroupChips();
+    $('staffSelect').value = '__BLANK__';
+    renderPreview();
+  });
+
+  // 清空选择
+  $('clearStaffBtn').addEventListener('click', () => {
+    selectedStaffCodes.clear();
+    includeBlankTemplate = false;
+    $('staffSelect').value = '__BLANK__';
+    renderPreview();
+  });
+
+  // 加入空白模板
+  $('addBlankBtn').addEventListener('click', () => {
+    includeBlankTemplate = true;
+    $('staffSelect').value = '__BLANK__';
+    renderPreview();
+  });
+
+  // 顶部单个员工下拉
+  $('staffSelect').addEventListener('change', e => {
+    const val = e.target.value;
+    if (val === '__BLANK__') {
+      selectedStaffCodes.clear();
+      includeBlankTemplate = true;
+    } else {
+      selectedStaffCodes.clear();
+      selectedStaffCodes.add(val);
+      includeBlankTemplate = false;
+    }
+    renderPreview();
+  });
+
+  // 打印参数变化
+  ['marginSideSelect', 'orientationSelect', 'printLayoutSelect', 'showCodeCheck'].forEach(id => {
+    $(id).addEventListener('change', () => {
+      const layout = $('printLayoutSelect').value;
+      if (layout !== 'a4_2up') {
+        // 若从2up切回A5，重建预览确保去掉外层a4-sheet
+        renderPreview();
+      } else {
+        renderPreview();
+      }
+    });
+  });
+
+  // 打印按钮
+  $('printBtn').addEventListener('click', () => {
+    window.print();
+  });
+
+  // 刷新员工
+  $('refreshStaffBtn').addEventListener('click', loadStaff);
+}
+
+function initApiModal() {
+  const modal = $('apiModal');
+  const openModal = () => {
+    $('apiUrlInput').value = getApiUrl();
+    $('apiStatusText').textContent = allStaff.length
+      ? `当前已加载 ${allStaff.length} 位员工`
+      : '尚未加载';
+    modal.classList.add('open');
+  };
+
+  $('apiConfigBtn').addEventListener('click', openModal);
+  document.querySelectorAll('[data-close="apiModal"]').forEach(btn => {
+    btn.addEventListener('click', () => modal.classList.remove('open'));
+  });
+  modal.addEventListener('click', e => {
+    if (e.target === modal) modal.classList.remove('open');
+  });
+
+  $('saveApiBtn').addEventListener('click', () => {
+    const val = $('apiUrlInput').value.trim();
+    try {
+      if (val) localStorage.setItem('pinjamanStaffApiUrl', val);
+      else localStorage.removeItem('pinjamanStaffApiUrl');
+    } catch (e) {}
+    modal.classList.remove('open');
+    loadStaff();
+  });
+}
+
+/* ============================================================
+   启动
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+  initNavbar();
+  initControls();
+  initApiModal();
+  loadStaff();
+});
+</script>
+</body>
+</html>
