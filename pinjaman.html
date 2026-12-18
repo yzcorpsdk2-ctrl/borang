@@ -149,8 +149,6 @@ body {
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .btn-success { background: #0f7a54; border: 1px solid #0f7a54; color: #fff; }
 .btn-success:hover { background: #0c6a48; border-color: #0c6a48; }
-.btn-dark { background: #1a4f8a; border: 1px solid #1a4f8a; color: #fff; }
-.btn-dark:hover { background: #143e6d; }
 .sync-badge {
   display: inline-flex; align-items: center; gap: 0.35rem;
   background: var(--epf-blue-soft); border: 1px solid var(--epf-border-soft);
@@ -217,7 +215,7 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 /* Selection summary */
 .selection-bar {
   display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
-  font-size: 0.78rem; color: var(--epf-muted);
+  font-size: 0.78rem; color: var(--epf-muted); padding: 0 0.2rem;
 }
 .selection-bar strong { color: var(--epf-blue); font-size: 0.9rem; }
 
@@ -226,19 +224,13 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   max-width: 1400px; margin: 0.85rem auto 2rem; padding: 0 1.5rem;
   display: flex; flex-direction: column; align-items: center; gap: 18px;
 }
-.page-counter {
-  font-size: 0.72rem; color: var(--epf-muted); font-weight: 600;
-  background: #eef4fb; padding: 2px 10px; border-radius: 12px;
-  border: 1px solid var(--epf-border-soft);
-}
 
 /* ==================== BUKU PAGE (A5) ==================== */
-/* 默认 A5 横向：210mm × 148mm；留白通过 CSS 变量控制 */
 .buku-page {
   --pad-left: 25mm;
   --pad-right: 5mm;
-  --pad-top: 5mm;
-  --pad-bottom: 5mm;
+  --pad-top: 4mm;
+  --pad-bottom: 4mm;
   width: 210mm;
   height: 148mm;
   background: #ffffff;
@@ -271,32 +263,32 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   background: #fff;
 }
 
-/* 顶部 NAME 行（图1样式：灰底通栏，左侧 NAME:，姓名居中） */
+/* 顶部 NAME 行（图1：灰底通栏） */
 .buku-header {
-  height: 14.5mm;
+  height: 13mm;
   flex-shrink: 0;
   background: #d9d9d9;
   border-bottom: 1.8px solid #000;
   display: flex;
   align-items: center;
-  padding: 0 4mm;
+  padding: 0 3.5mm;
   position: relative;
 }
 .buku-header .label-name {
-  font-size: 14pt;
+  font-size: 13pt;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.3px;
   white-space: nowrap;
   z-index: 1;
 }
 .buku-header .staff-name {
   position: absolute;
-  left: 20mm;
+  left: 22mm;
   right: 4mm;
   text-align: center;
-  font-size: 16pt;
+  font-size: 15pt;
   font-weight: 700;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.5px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -304,9 +296,9 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 }
 .buku-header .staff-code {
   position: absolute;
-  right: 3mm;
-  bottom: 1mm;
-  font-size: 7.5pt;
+  right: 2.5mm;
+  bottom: 0.8mm;
+  font-size: 7pt;
   font-family: Arial, sans-serif;
   font-weight: 600;
   color: #333;
@@ -323,6 +315,7 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 
 .record-box {
   display: flex;
+  flex-direction: column;
   border-bottom: 1.6px solid #000;
   min-height: 0;
 }
@@ -330,106 +323,45 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 .record-box:nth-child(odd) {
   border-right: 1.8px solid #000;
 }
-/* 最后一行去掉底边框（由外框提供） */
+/* 最后一行去掉底边框 */
 .record-box:nth-child(7),
 .record-box:nth-child(8) {
   border-bottom: none;
 }
 
-/* 记录格内左侧标签列 */
-.record-labels {
-  width: 27mm;
-  flex-shrink: 0;
-  border-right: 1.2px solid #000;
-  display: flex;
-  flex-direction: column;
-  background: #ffffff;
-}
-.buku-page.portrait .record-labels {
-  width: 22mm;
-}
-
-/* 记录格内右侧书写区 */
-.record-fields {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-/* 每个小行：TARIKH / PINJAM AMOUNT / SIGNATURE */
+/* 每个小行：TARIKH / PINJAM AMOUNT / SIGNATURE（无竖线，只有横向虚线） */
 .record-row {
   flex: 1;
   display: flex;
   align-items: center;
   min-height: 0;
   border-bottom: 1px dotted #222;
+  padding: 0 1.5mm;
 }
 .record-row:last-child {
   border-bottom: none;
 }
 
-.label-cell {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  padding: 0 1.5mm;
-  font-size: 8.5pt;
+.row-label {
+  width: 24mm;
+  flex-shrink: 0;
+  font-size: 8.2pt;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.12;
   text-transform: uppercase;
-  border-bottom: 1px dotted #222;
+  white-space: nowrap;
+  padding-right: 1mm;
 }
-.record-labels .label-cell:last-child {
-  border-bottom: none;
-}
-.buku-page.portrait .label-cell {
-  font-size: 7.5pt;
-  padding: 0 1mm;
+.buku-page.portrait .row-label {
+  width: 20mm;
+  font-size: 7.4pt;
+  white-space: normal;
 }
 
-.field-cell {
+.row-space {
   flex: 1;
   height: 100%;
 }
-
-/* ==================== MODAL ==================== */
-.modal-overlay {
-  position: fixed; inset: 0; z-index: 500;
-  display: none; align-items: center; justify-content: center;
-  padding: 1rem; background: rgba(11,27,48,.55);
-  backdrop-filter: blur(2px);
-}
-.modal-overlay.open { display: flex; }
-.modal {
-  background: #fff; border-radius: 12px; width: 100%; max-width: 520px;
-  max-height: 90vh; display: flex; flex-direction: column;
-  box-shadow: 0 24px 60px rgba(11,27,48,.35);
-  animation: fadeSlide .18s ease;
-}
-.modal-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: .85rem 1.1rem; border-bottom: 1px solid var(--epf-border-soft);
-}
-.modal-head h3 { font-size: .92rem; color: var(--epf-blue); display: flex; align-items: center; gap: .45rem; }
-.modal-close {
-  border: none; background: transparent; font-size: 1.35rem; line-height: 1;
-  color: var(--epf-muted); cursor: pointer; padding: 0 .2rem;
-}
-.modal-close:hover { color: #dc2626; }
-.modal-body { padding: .9rem 1.1rem; overflow-y: auto; display: flex; flex-direction: column; gap: .75rem; }
-.modal-foot {
-  display: flex; justify-content: flex-end; gap: .5rem;
-  padding: .75rem 1.1rem; border-top: 1px solid var(--epf-border-soft);
-  background: #fbfdff; border-radius: 0 0 12px 12px;
-}
-.form-row { display: flex; flex-direction: column; gap: .35rem; }
-.form-row label { font-size: .72rem; font-weight: 700; color: var(--epf-muted); text-transform: uppercase; }
-.form-row input {
-  width: 100%; padding: .45rem .65rem; border: 1px solid var(--epf-border);
-  border-radius: 6px; font-size: .82rem; font-family: inherit;
-}
-.form-row input:focus { outline: none; border-color: var(--epf-blue); }
 
 /* ==================== PRINT CSS ==================== */
 @media print {
@@ -439,7 +371,7 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     padding: 0 !important;
     overflow: visible !important;
   }
-  .navbar, .topbar, .control-panel, .no-print, .modal-overlay {
+  .navbar, .topbar, .control-panel, .no-print {
     display: none !important;
   }
   .preview-container {
@@ -461,7 +393,6 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     page-break-after: auto;
     break-after: auto;
   }
-  /* A4 一纸两页容器 */
   .a4-sheet {
     width: 210mm;
     height: 297mm;
@@ -562,9 +493,6 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   </div>
 
   <div class="nav-actions">
-    <button class="nav-action-btn" id="apiConfigBtn" type="button" title="设置 Staff API URL">
-      <i class="fas fa-cog"></i><span>API</span>
-    </button>
     <button class="nav-action-btn" id="refreshStaffBtn" type="button" title="刷新员工列表">
       <i class="fas fa-sync-alt"></i><span>REFRESH</span>
     </button>
@@ -580,9 +508,10 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   <span style="width:1px;height:22px;background:var(--epf-border);margin:0 6px;"></span>
 
   <div class="control-group">
-    <label><i class="fas fa-user"></i> 单个员工姓名:</label>
-    <select id="staffSelect" class="ctrl-select" style="min-width:210px;">
+    <label><i class="fas fa-user"></i> NAME:</label>
+    <select id="staffSelect" class="ctrl-select" style="min-width:220px;">
       <option value="__BLANK__">（空白姓名 · 手写用）</option>
+      <option value="__BATCH__">（批量 / 分组打印模式）</option>
     </select>
   </div>
 
@@ -595,7 +524,7 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 
 <!-- ================= CONTROL PANEL ================= -->
 <div class="control-panel">
-  <!-- 第一行：分组多选 + 搜索 + 打印设置 -->
+  <!-- 第一行：GROUPNAME 分组多选 -->
   <div class="panel-card">
     <div class="control-group" style="flex:1 1 100%;">
       <label><i class="fas fa-layer-group"></i> GROUPNAME 分组（可多选）:</label>
@@ -607,7 +536,7 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     </div>
   </div>
 
-  <!-- 第二行：搜索 + 员工勾选 + 打印参数 -->
+  <!-- 第二行：搜索 + 批量按钮 + 打印参数 -->
   <div class="panel-card">
     <div class="search-box">
       <i class="fas fa-search"></i>
@@ -615,8 +544,7 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     </div>
 
     <button class="btn" type="button" id="selectVisibleBtn"><i class="fas fa-check-square"></i> 选中当前筛选</button>
-    <button class="btn" type="button" id="selectAllStaffBtn"><i class="fas fa-users"></i> 全部一起打印</button>
-    <button class="btn" type="button" id="clearStaffBtn"><i class="fas fa-eraser"></i> 清空选择</button>
+    <button class="btn btn-success" type="button" id="selectAllStaffBtn"><i class="fas fa-users"></i> 全部一起打印</button>
     <button class="btn" type="button" id="addBlankBtn"><i class="fas fa-file"></i> + 空白模板</button>
 
     <span style="width:1px;height:20px;background:var(--epf-border);"></span>
@@ -659,61 +587,29 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 
   <!-- 统计栏 -->
   <div class="selection-bar">
-    <span>当前已选员工：<strong id="selectedCount">0</strong> 人</span>
+    <span>当前生成借粮簿：<strong id="pageCount">0</strong> 页</span>
     <span>|</span>
-    <span>生成借粮簿页数：<strong id="pageCount">0</strong> 页</span>
-    <span>|</span>
-    <span id="printModeHint" style="color:#64748b;">提示：空白姓名页不计入员工数，但会一起打印</span>
+    <span id="selectedSummary">未选择员工</span>
   </div>
 </div>
 
 <!-- ================= PREVIEW CONTAINER ================= -->
-<div class="preview-container" id="previewContainer">
-  <!-- 动态生成借粮簿页面 -->
-</div>
-
-<!-- ================= API SETTINGS MODAL ================= -->
-<div class="modal-overlay" id="apiModal">
-  <div class="modal">
-    <div class="modal-head">
-      <h3><i class="fas fa-link"></i> Staff API URL 设置</h3>
-      <button class="modal-close" type="button" data-close="apiModal">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div class="form-row">
-        <label for="apiUrlInput">Apps Script Web App URL（员工 STAFF LOGIN RECORD）</label>
-        <input type="text" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
-        <span style="font-size:0.7rem;color:#64748b;">
-          留空或使用默认地址。修改后会保存在浏览器 localStorage，仅影响本机。
-        </span>
-      </div>
-      <div class="form-row">
-        <label>当前状态</label>
-        <div id="apiStatusText" style="font-size:0.78rem;color:#1a4f8a;"></div>
-      </div>
-    </div>
-    <div class="modal-foot">
-      <button class="btn" type="button" data-close="apiModal">取消</button>
-      <button class="btn btn-success" type="button" id="saveApiBtn">保存并重载</button>
-    </div>
-  </div>
-</div>
+<div class="preview-container" id="previewContainer"></div>
 
 <script>
 /* ============================================================
-   配置区
+   固定写死的 API URL（staffinfo.html 对应的 Apps Script）
    ============================================================ */
-// 默认使用原 Apps Script URL（与 staffinfo.html 相同部署）
-// 若您有独立的 salarysystem Apps Script URL，可在页面右上角 API 按钮里修改
-const DEFAULT_STAFF_API_URL = 'https://script.google.com/macros/s/AKfycbwOgogYMOXUll2uyN1DkOlTjx79JWqr075cDZw02IkzjfPpXRVYoMruvpyR1Dmq6I5z/exec';
+const STAFF_API_URL = 'https://script.google.com/macros/s/AKfycbwwKo4wPwdg6202DvA-aY9-6C2INe4zWcQQeZqjGFDN626LNQx9r44MpSt83LwxvWT61w/exec';
 
-let staffApiUrl = '';
-let allStaff = [];         // { code, name, group }
-let filteredStaff = [];    // 经分组+搜索过滤后的员工
-let selectedStaffCodes = new Set(); // 选中的员工 Code
-let selectedGroups = new Set();     // 选中的 GROUPNAME
-let includeBlankTemplate = false;   // 是否额外加入空白模板页
+let allStaff = [];
+let filteredStaff = [];
+let selectedGroups = new Set();
+let selectedStaffCodes = new Set();
 let searchKeyword = '';
+let includeBlankTemplate = false;
+let previewMode = 'single'; // 'single' | 'batch' | 'blank'
+let singleSelectedCode = '__BLANK__';
 
 /* ============================================================
    工具函数
@@ -728,57 +624,43 @@ function setBadge(state, text) {
   t.textContent = text;
 }
 
-function getApiUrl() {
-  try {
-    const saved = localStorage.getItem('pinjamanStaffApiUrl');
-    if (saved && saved.trim()) return saved.trim();
-  } catch (e) {}
-  return DEFAULT_STAFF_API_URL;
-}
-
 /* ============================================================
-   API 请求
+   从固定 Apps Script URL 读取 ACTIVE 员工
    ============================================================ */
 async function fetchStaffData() {
-  const url = getApiUrl();
-  if (!url) throw new Error('未设置 Staff API URL');
-
-  // 优先尝试新版专用 action=getPinjamanStaff
-  // 若旧版 Apps Script 不认识该 action，会自动回退 getData / getAll
-  const tryActions = ['getPinjamanStaff', 'getData', 'getAll'];
+  const tryActions = ['getPinjamanStaff', 'getData', 'getAll', ''];
 
   for (const action of tryActions) {
     try {
-      const target = new URL(url);
-      target.searchParams.set('action', action);
+      const target = new URL(STAFF_API_URL);
+      if (action) target.searchParams.set('action', action);
       target.searchParams.set('_t', Date.now());
 
       const res = await fetch(target.toString());
       if (!res.ok) continue;
       const json = await res.json();
 
-      // 情况1：新版 getPinjamanStaff 直接返回 { result:'success', data:[...] }
+      // 新版 getPinjamanStaff：{ result:'success', data:[{Code,Name,GROUPNAME,Situation}] }
       if (action === 'getPinjamanStaff' && json && json.result === 'success' && Array.isArray(json.data)) {
         return parseStaffRows(json.data);
       }
 
-      // 情况2：getData / getAll 返回 { result:'success', data:[...对象数组...] }
+      // 旧版 getData / getAll：{ result:'success', data:[...对象数组...] }
       if (json && (json.result === 'success' || json.status === 'success') && Array.isArray(json.data)) {
         const parsed = parseStaffRows(json.data);
         if (parsed.length > 0) return parsed;
       }
 
-      // 情况3：直接返回数组
+      // 无 action 原始数组
       if (Array.isArray(json)) {
         const parsed = parseStaffRows(json);
         if (parsed.length > 0) return parsed;
       }
     } catch (err) {
-      // 继续尝试下一个 action
-      console.warn('Action failed:', action, err);
+      console.warn('尝试 action 失败:', action, err);
     }
   }
-  throw new Error('无法读取员工数据（请检查 API URL 或 Apps Script 是否已更新）');
+  throw new Error('无法读取员工数据，请确认 Apps Script 已部署并允许公开访问');
 }
 
 function parseStaffRows(rows) {
@@ -788,7 +670,6 @@ function parseStaffRows(rows) {
   rows.forEach(r => {
     if (!r || typeof r !== 'object') return;
 
-    // 不区分大小写查找字段
     const getVal = (keys) => {
       const foundKey = Object.keys(r).find(k =>
         keys.some(target => k.trim().toUpperCase() === target.toUpperCase())
@@ -797,7 +678,7 @@ function parseStaffRows(rows) {
     };
 
     const situation = getVal(['Situation', 'STATUS']).toUpperCase();
-    if (situation !== 'ACTIVE') return; // 只取 ACTIVE
+    if (situation !== 'ACTIVE') return;
 
     const code = getVal(['Code', 'CODE', 'StaffCode', 'STAFFCODE']);
     const name = getVal(['Name', 'NAME', 'StaffName', 'STAFFNAME', 'FullName']);
@@ -816,7 +697,6 @@ function parseStaffRows(rows) {
     });
   });
 
-  // 按 Group 再按 Name 排序
   out.sort((a, b) => {
     const g = a.group.localeCompare(b.group);
     return g !== 0 ? g : a.name.localeCompare(b.name);
@@ -826,7 +706,7 @@ function parseStaffRows(rows) {
 }
 
 /* ============================================================
-   加载员工并初始化 UI
+   加载员工
    ============================================================ */
 async function loadStaff() {
   setBadge('busy', '读取 ACTIVE 员工...');
@@ -839,15 +719,8 @@ async function loadStaff() {
   try {
     const list = await fetchStaffData();
     allStaff = list;
-    selectedStaffCodes.clear();
-    selectedGroups.clear();
-
-    // 默认全选所有组
-    const groups = [...new Set(allStaff.map(s => s.group))];
-    groups.forEach(g => selectedGroups.add(g));
-
-    // 默认全选所有 ACTIVE 员工
-    allStaff.forEach(s => selectedStaffCodes.add(s.code));
+    selectedStaffCodes = new Set(allStaff.map(s => s.code));
+    selectedGroups = new Set(allStaff.map(s => s.group));
 
     renderGroupChips();
     renderStaffSelectOptions();
@@ -856,15 +729,16 @@ async function loadStaff() {
   } catch (err) {
     console.error(err);
     setBadge('err', '读取失败');
-    // 回退演示数据以便页面仍可操作，同时提示错误
+
+    // 离线演示兜底
     allStaff = [
       { code: 'S001', name: 'LEONG MAN YEE', group: 'GROUP A' },
       { code: 'S002', name: 'CHAN TAI MING', group: 'GROUP A' },
       { code: 'S003', name: 'AHMAD BIN ALI', group: 'GROUP B' },
       { code: 'S004', name: 'SITI NURHALIZA', group: 'GROUP B' }
     ];
-    selectedGroups = new Set(allStaff.map(s => s.group));
     selectedStaffCodes = new Set(allStaff.map(s => s.code));
+    selectedGroups = new Set(allStaff.map(s => s.group));
     renderGroupChips();
     renderStaffSelectOptions();
     applyStaffFilters();
@@ -873,7 +747,7 @@ async function loadStaff() {
 }
 
 /* ============================================================
-   分组 Chips 渲染
+   渲染分组 Chips
    ============================================================ */
 function renderGroupChips() {
   const wrap = $('groupChips');
@@ -892,24 +766,30 @@ function renderGroupChips() {
 }
 
 /* ============================================================
-   顶部单个员工下拉（含空白姓名）
+   顶部 NAME 下拉（含空白 + 批量模式）
    ============================================================ */
 function renderStaffSelectOptions() {
   const sel = $('staffSelect');
-  const cur = sel.value;
+  const cur = singleSelectedCode;
 
-  const opts = ['<option value="__BLANK__">（空白姓名 · 手写用）</option>'];
+  const opts = [
+    '<option value="__BLANK__">（空白姓名 · 手写用）</option>',
+    '<option value="__BATCH__">（批量 / 分组打印模式）</option>'
+  ];
   allStaff.forEach(s => {
     opts.push(`<option value="${esc(s.code)}">${esc(s.name)}${s.code !== '-' ? ' (' + esc(s.code) + ')' : ''}</option>`);
   });
   sel.innerHTML = opts.join('');
   if ([...sel.options].some(o => o.value === cur)) {
     sel.value = cur;
+  } else {
+    sel.value = '__BLANK__';
+    singleSelectedCode = '__BLANK__';
   }
 }
 
 /* ============================================================
-   过滤逻辑（分组多选 + 搜索）
+   过滤（分组多选 + 搜索）
    ============================================================ */
 function applyStaffFilters() {
   const q = searchKeyword.trim().toLowerCase();
@@ -920,30 +800,34 @@ function applyStaffFilters() {
     return s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || s.group.toLowerCase().includes(q);
   });
 
+  // 同步更新过滤后的选中状态
+  selectedStaffCodes = new Set(filteredStaff.map(s => s.code));
+
   renderPreview();
 }
 
 /* ============================================================
-   生成单页 Buku HTML（严格按图1结构）
+   生成单页 Buku HTML（严格匹配图1）
    ============================================================ */
 function buildBukuPageHTML(staff, isBlank, showCode) {
   const displayName = isBlank ? '' : staff.name;
   const displayCode = (!isBlank && showCode && staff.code && staff.code !== '-') ? staff.code : '';
 
-  // 8个记录格（4行 × 2列）
   let boxesHtml = '';
   for (let i = 0; i < 8; i++) {
     boxesHtml += `
       <div class="record-box">
-        <div class="record-labels">
-          <div class="label-cell">TARIKH:</div>
-          <div class="label-cell">PINJAM<br>AMOUNT:</div>
-          <div class="label-cell">SIGNATURE:</div>
+        <div class="record-row">
+          <div class="row-label">TARIKH:</div>
+          <div class="row-space"></div>
         </div>
-        <div class="record-fields">
-          <div class="record-row"><div class="field-cell"></div></div>
-          <div class="record-row"><div class="field-cell"></div></div>
-          <div class="record-row"><div class="field-cell"></div></div>
+        <div class="record-row">
+          <div class="row-label">PINJAM<br>AMOUNT:</div>
+          <div class="row-space"></div>
+        </div>
+        <div class="record-row">
+          <div class="row-label">SIGNATURE:</div>
+          <div class="row-space"></div>
         </div>
       </div>`;
   }
@@ -965,7 +849,7 @@ function buildBukuPageHTML(staff, isBlank, showCode) {
 }
 
 /* ============================================================
-   渲染预览页面
+   渲染预览
    ============================================================ */
 function renderPreview() {
   const container = $('previewContainer');
@@ -974,80 +858,71 @@ function renderPreview() {
   const orientation = $('orientationSelect').value;
   const printLayout = $('printLayoutSelect').value;
 
-  // 决定要打印哪些员工：
-  // 如果顶部下拉选中了某个具体员工，则只打印该单个员工；如果选空白，则只打印空白页。
-  // 但若用户在下方批量勾选/筛选，则以批量/筛选为准。
-  const staffSel = $('staffSelect').value;
   let targetStaffList = [];
-  let blankPageCount = 0;
+  let blankCount = 0;
 
-  if (staffSel === '__BLANK__') {
-    // 检查是否只选了单个员工下拉模式：如果用户点了批量按钮，selectedStaffCodes 可能包含多人
-    // 若顶部是空白，默认只生成空白页；除非用户明确在下方选了人且点了“选中当前筛选”
-    if (selectedStaffCodes.size === 1) {
-      const onlyCode = [...selectedStaffCodes][0];
-      const found = allStaff.find(s => s.code === onlyCode);
+  if (previewMode === 'single') {
+    if (singleSelectedCode === '__BLANK__') {
+      blankCount = 1;
+    } else {
+      const found = allStaff.find(s => s.code === singleSelectedCode);
       if (found) targetStaffList = [found];
-      else blankPageCount = 1;
-    } else if (selectedStaffCodes.size === 0) {
-      blankPageCount = 1;
-    } else {
-      // 多人
-      targetStaffList = allStaff.filter(s => selectedStaffCodes.has(s.code));
+      else blankCount = 1;
     }
-  } else {
-    // 顶部选中了具体员工 Code
-    const found = allStaff.find(s => s.code === staffSel);
-    if (found) {
-      targetStaffList = [found];
-    } else {
-      targetStaffList = allStaff.filter(s => selectedStaffCodes.has(s.code));
-    }
+  } else if (previewMode === 'blank') {
+    blankCount = 1;
+  } else if (previewMode === 'batch') {
+    targetStaffList = filteredStaff;
   }
 
-  // 如果 includeBlankTemplate 为 true，则额外附加空白页
-  if (includeBlankTemplate) blankPageCount = Math.max(blankPageCount, 1);
+  if (includeBlankTemplate) {
+    blankCount = Math.max(blankCount, 1);
+  }
 
-  // 统计与显示
-  $('selectedCount').textContent = targetStaffList.length;
-  $('pageCount').textContent = targetStaffList.length + blankPageCount;
+  const totalPages = targetStaffList.length + blankCount;
+  $('pageCount').textContent = totalPages;
 
-  if (targetStaffList.length === 0 && blankPageCount === 0) {
+  if (previewMode === 'batch') {
+    $('selectedSummary').textContent = `批量模式：当前分组+搜索匹配 ${targetStaffList.length} 人` + (blankCount ? ' + 1空白模板' : '');
+  } else if (blankCount && targetStaffList.length === 0) {
+    $('selectedSummary').textContent = '当前为空白姓名模板（手写用）';
+  } else if (targetStaffList.length === 1) {
+    $('selectedSummary').textContent = `单个员工：${targetStaffList[0].name} (${targetStaffList[0].group})`;
+  } else {
+    $('selectedSummary').textContent = '未选择员工';
+  }
+
+  if (totalPages === 0) {
     container.innerHTML = `
       <div style="padding:2.5rem;text-align:center;color:#94a3b8;background:#fff;border-radius:10px;border:1px solid #d4e0ee;width:100%;max-width:600px;">
         <i class="fas fa-inbox" style="font-size:1.8rem;margin-bottom:8px;display:block;"></i>
-        没有可显示的借粮簿页面。请勾选分组、选择员工，或点击「+ 空白模板」。
+        当前没有匹配的员工。请勾选 GROUPNAME 分组，或切换为空白模板。
       </div>`;
     applyDynamicPageStyle(marginSide, orientation, printLayout);
     return;
   }
 
-  let pagesHtml = '';
-  // 生成空白页（如果有）
-  if (blankPageCount > 0) {
-    pagesHtml += buildBukuPageHTML({ code:'', name:'', group:'' }, true, showCode);
+  let html = '';
+  if (blankCount > 0) {
+    html += buildBukuPageHTML({ code: '', name: '', group: '' }, true, showCode);
   }
-  // 生成员工页
   targetStaffList.forEach(s => {
-    pagesHtml += buildBukuPageHTML(s, false, showCode);
+    html += buildBukuPageHTML(s, false, showCode);
   });
 
-  // 应用方向类名与留白样式
-  container.innerHTML = pagesHtml;
+  container.innerHTML = html;
   applyDynamicPageStyle(marginSide, orientation, printLayout);
 }
 
 /* ============================================================
-   动态应用：留白方向、A5横/竖、A4 2-up
+   动态应用：留白、方向、A4 2-up
    ============================================================ */
 function applyDynamicPageStyle(marginSide, orientation, printLayout) {
-  const pages = document.querySelectorAll('.buku-page');
+  const pages = [...document.querySelectorAll('.buku-page')];
 
   pages.forEach(p => {
-    // 方向
     p.classList.toggle('portrait', orientation === 'portrait');
 
-    // 留白
     if (marginSide === 'left') {
       p.style.setProperty('--pad-left', '25mm');
       p.style.setProperty('--pad-right', '5mm');
@@ -1060,7 +935,6 @@ function applyDynamicPageStyle(marginSide, orientation, printLayout) {
     }
   });
 
-  // 动态注入 @page 规则
   let styleEl = $('dynamicPrintStyle');
   if (!styleEl) {
     styleEl = document.createElement('style');
@@ -1068,34 +942,29 @@ function applyDynamicPageStyle(marginSide, orientation, printLayout) {
     document.head.appendChild(styleEl);
   }
 
-  let pageSize = '210mm 148mm';
-  if (orientation === 'portrait') pageSize = '148mm 210mm';
+  let pageSize = orientation === 'portrait' ? '148mm 210mm' : '210mm 148mm';
   if (printLayout === 'a4_2up') {
-    // A4 一纸两页：若为横向A5，则两张叠在A4纵向；若为纵向A5，则两张并排在A4横向
-    pageSize = (orientation === 'portrait') ? 'A4 landscape' : 'A4 portrait';
+    pageSize = orientation === 'portrait' ? 'A4 landscape' : 'A4 portrait';
   }
-
   styleEl.textContent = `@page { size: ${pageSize}; margin: 0; }`;
 
-  // 如果是 A4 一纸两页，在预览区用 .a4-sheet 包裹（仅打印或预览提示）
   const container = $('previewContainer');
-  if (printLayout === 'a4_2up' && pages.length > 0 && !container.querySelector('.a4-sheet')) {
-    // 把每两个 .buku-page 包进一个 .a4-sheet
-    const list = [...pages];
+  if (printLayout === 'a4_2up' && pages.length > 0) {
     container.innerHTML = '';
-    for (let i = 0; i < list.length; i += 2) {
+    for (let i = 0; i < pages.length; i += 2) {
       const sheet = document.createElement('div');
       sheet.className = 'a4-sheet';
       sheet.style.cssText = orientation === 'portrait'
         ? 'width:297mm;height:210mm;display:flex;flex-direction:row;justify-content:center;align-items:center;gap:0;background:#fff;box-shadow:0 6px 24px rgba(11,27,48,.14);border:1px solid #cbd5e1;'
         : 'width:210mm;height:297mm;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:0;background:#fff;box-shadow:0 6px 24px rgba(11,27,48,.14);border:1px solid #cbd5e1;';
-      list[i].style.boxShadow = 'none';
-      list[i].style.border = 'none';
-      sheet.appendChild(list[i]);
-      if (list[i + 1]) {
-        list[i + 1].style.boxShadow = 'none';
-        list[i + 1].style.border = 'none';
-        sheet.appendChild(list[i + 1]);
+
+      pages[i].style.boxShadow = 'none';
+      pages[i].style.border = 'none';
+      sheet.appendChild(pages[i]);
+      if (pages[i + 1]) {
+        pages[i + 1].style.boxShadow = 'none';
+        pages[i + 1].style.border = 'none';
+        sheet.appendChild(pages[i + 1]);
       }
       container.appendChild(sheet);
     }
@@ -1103,7 +972,7 @@ function applyDynamicPageStyle(marginSide, orientation, printLayout) {
 }
 
 /* ============================================================
-   事件绑定
+   Navbar 交互
    ============================================================ */
 function initNavbar() {
   const backBtn = $('backBtn');
@@ -1127,8 +996,11 @@ function initNavbar() {
   });
 }
 
+/* ============================================================
+   控件事件
+   ============================================================ */
 function initControls() {
-  // 分组 chips
+  // 分组 chips 点击切换
   $('groupChips').addEventListener('click', e => {
     const chip = e.target.closest('.chip');
     if (!chip) return;
@@ -1136,19 +1008,24 @@ function initControls() {
     if (selectedGroups.has(g)) selectedGroups.delete(g);
     else selectedGroups.add(g);
     chip.classList.toggle('active', selectedGroups.has(g));
-    applyStaffFilters();
+
+    // 若当前处于批量模式，直接刷新预览
+    if (previewMode === 'batch') applyStaffFilters();
+    else renderPreview();
   });
 
   $('selectAllGroupsBtn').addEventListener('click', () => {
     allStaff.forEach(s => selectedGroups.add(s.group));
     renderGroupChips();
-    applyStaffFilters();
+    if (previewMode === 'batch') applyStaffFilters();
+    else renderPreview();
   });
 
   $('clearGroupsBtn').addEventListener('click', () => {
     selectedGroups.clear();
     renderGroupChips();
-    applyStaffFilters();
+    if (previewMode === 'batch') applyStaffFilters();
+    else renderPreview();
   });
 
   // 搜索
@@ -1161,104 +1038,65 @@ function initControls() {
     }, 150);
   });
 
-  // 选中当前筛选
+  // 选中当前筛选（进入批量模式）
   $('selectVisibleBtn').addEventListener('click', () => {
-    selectedStaffCodes.clear();
-    filteredStaff.forEach(s => selectedStaffCodes.add(s.code));
-    $('staffSelect').value = selectedStaffCodes.size === 1
-      ? [...selectedStaffCodes][0]
-      : '__BLANK__';
-    renderPreview();
+    previewMode = 'batch';
+    includeBlankTemplate = false;
+    singleSelectedCode = '__BATCH__';
+    $('staffSelect').value = '__BATCH__';
+    applyStaffFilters();
   });
 
   // 全部一起打印
   $('selectAllStaffBtn').addEventListener('click', () => {
-    allStaff.forEach(s => selectedGroups.add(s.group));
-    selectedStaffCodes = new Set(allStaff.map(s => s.code));
-    includeBlankTemplate = false;
+    selectedGroups = new Set(allStaff.map(s => s.group));
+    searchKeyword = '';
+    $('staffSearch').value = '';
     renderGroupChips();
-    $('staffSelect').value = '__BLANK__';
-    renderPreview();
-  });
-
-  // 清空选择
-  $('clearStaffBtn').addEventListener('click', () => {
-    selectedStaffCodes.clear();
+    previewMode = 'batch';
     includeBlankTemplate = false;
-    $('staffSelect').value = '__BLANK__';
-    renderPreview();
+    singleSelectedCode = '__BATCH__';
+    $('staffSelect').value = '__BATCH__';
+    applyStaffFilters();
   });
 
-  // 加入空白模板
+  // + 空白模板
   $('addBlankBtn').addEventListener('click', () => {
     includeBlankTemplate = true;
+    previewMode = 'blank';
+    singleSelectedCode = '__BLANK__';
     $('staffSelect').value = '__BLANK__';
     renderPreview();
   });
 
-  // 顶部单个员工下拉
+  // 顶部 NAME 下拉
   $('staffSelect').addEventListener('change', e => {
     const val = e.target.value;
+    singleSelectedCode = val;
+    includeBlankTemplate = false;
+
     if (val === '__BLANK__') {
-      selectedStaffCodes.clear();
-      includeBlankTemplate = true;
+      previewMode = 'blank';
+    } else if (val === '__BATCH__') {
+      previewMode = 'batch';
+      applyStaffFilters();
+      return;
     } else {
-      selectedStaffCodes.clear();
-      selectedStaffCodes.add(val);
-      includeBlankTemplate = false;
+      previewMode = 'single';
     }
     renderPreview();
   });
 
   // 打印参数变化
   ['marginSideSelect', 'orientationSelect', 'printLayoutSelect', 'showCodeCheck'].forEach(id => {
-    $(id).addEventListener('change', () => {
-      const layout = $('printLayoutSelect').value;
-      if (layout !== 'a4_2up') {
-        // 若从2up切回A5，重建预览确保去掉外层a4-sheet
-        renderPreview();
-      } else {
-        renderPreview();
-      }
-    });
+    $(id).addEventListener('change', renderPreview);
   });
 
-  // 打印按钮
-  $('printBtn').addEventListener('click', () => {
-    window.print();
-  });
+  // 打印
+  $('printBtn').addEventListener('click', () => window.print());
 
   // 刷新员工
   $('refreshStaffBtn').addEventListener('click', loadStaff);
-}
-
-function initApiModal() {
-  const modal = $('apiModal');
-  const openModal = () => {
-    $('apiUrlInput').value = getApiUrl();
-    $('apiStatusText').textContent = allStaff.length
-      ? `当前已加载 ${allStaff.length} 位员工`
-      : '尚未加载';
-    modal.classList.add('open');
-  };
-
-  $('apiConfigBtn').addEventListener('click', openModal);
-  document.querySelectorAll('[data-close="apiModal"]').forEach(btn => {
-    btn.addEventListener('click', () => modal.classList.remove('open'));
-  });
-  modal.addEventListener('click', e => {
-    if (e.target === modal) modal.classList.remove('open');
-  });
-
-  $('saveApiBtn').addEventListener('click', () => {
-    const val = $('apiUrlInput').value.trim();
-    try {
-      if (val) localStorage.setItem('pinjamanStaffApiUrl', val);
-      else localStorage.removeItem('pinjamanStaffApiUrl');
-    } catch (e) {}
-    modal.classList.remove('open');
-    loadStaff();
-  });
 }
 
 /* ============================================================
@@ -1267,7 +1105,6 @@ function initApiModal() {
 document.addEventListener('DOMContentLoaded', () => {
   initNavbar();
   initControls();
-  initApiModal();
   loadStaff();
 });
 </script>
