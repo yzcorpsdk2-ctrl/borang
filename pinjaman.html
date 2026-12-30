@@ -466,23 +466,26 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   padding: 0.8rem 1.1rem; border-top: 1px solid var(--epf-border-soft);
 }
 
-/* 封面卡片（默认半张A4竖直 148.5×210mm） */
+/* 封面卡片（默认半张A4竖直 148.5×210mm，内容集中在上半部分） */
 .cover-card {
   background: #fff; color: #000;
   font-family: 'Times New Roman', Times, Georgia, serif;
   font-weight: 700;
   display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  gap: 14mm; text-align: center;
+  align-items: center;
+  justify-content: flex-start; /* 改为靠上对齐 */
+  text-align: center;
   box-shadow: 0 6px 20px rgba(11,27,48,.18);
   border: 1px solid #cbd5e1;
   flex-shrink: 0;
 }
-.cover-card.portrait  { width: 148.5mm; height: 210mm; }
-.cover-card.landscape { width: 210mm; height: 148.5mm; gap: 10mm; }
+.cover-card.portrait  { width: 148.5mm; height: 210mm; padding-top: 30mm; gap: 12mm; }
+.cover-card.landscape { width: 210mm; height: 148.5mm; padding-top: 15mm; gap: 8mm; }
+
 .cover-card .c-shop  { font-size: 20pt; padding: 0 6mm; word-break: break-word; }
 .cover-card .c-title { font-size: 28pt; letter-spacing: 0.5pt; padding: 0 6mm; }
 .cover-card .c-date  { font-size: 22pt; padding: 0 6mm; }
+
 .modal-preview .cover-card { transform: scale(0.52); transform-origin: top center; }
 .modal-preview .cover-card.portrait  { margin-bottom: -100mm; }
 .modal-preview .cover-card.landscape { margin-bottom: -72mm; }
