@@ -121,6 +121,12 @@ body {
   transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
 }
 .nav-action-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.55); color: #fff; transform: translateY(-1px); }
+.nav-action-btn.cover {
+  background: linear-gradient(135deg, #1a4f8a 0%, #123153 100%);
+  border-color: transparent; color: #fff;
+  box-shadow: 0 3px 12px rgba(26,79,138,0.38);
+}
+.nav-action-btn.cover:hover { filter: brightness(1.12); border-color: transparent; }
 .nav-action-btn.export {
   background: linear-gradient(135deg, #0f7a54 0%, #0c6a48 100%);
   border-color: transparent; color: #fff;
@@ -207,6 +213,11 @@ select.ctrl-select {
   background: #fff; font-weight: 600; cursor: pointer;
 }
 select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
+input.ctrl-input {
+  padding: 0.4rem 0.65rem; border: 1px solid var(--epf-border); border-radius: 5px;
+  font-family: inherit; font-size: 0.78rem; color: var(--epf-text); background: #fff;
+}
+input.ctrl-input:focus { outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,0.10); }
 
 .group-chips {
   display: flex; flex-wrap: wrap; gap: 5px; align-items: center; flex: 1;
@@ -247,6 +258,57 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
   position: relative;
   flex-shrink: 0;
 }
+
+/* ==================== 封面 COVER（A4 竖直） ==================== */
+.cover-page {
+  width: 210mm;
+  height: 297mm;
+  background: #ffffff;
+  color: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 58mm;
+  gap: 40mm;
+  font-family: 'Times New Roman', Times, Georgia, serif;
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+.cover-shop {
+  font-size: 30pt;
+  font-weight: 700;
+  letter-spacing: 0.5pt;
+  text-align: center;
+  padding: 0 12mm;
+  word-break: break-word;
+  max-width: 186mm;
+}
+.cover-title {
+  font-size: 42pt;
+  font-weight: 700;
+  letter-spacing: 0.5pt;
+  text-align: center;
+  white-space: nowrap;
+}
+.cover-ym {
+  font-size: 34pt;
+  font-weight: 700;
+  letter-spacing: 0.5pt;
+  text-align: center;
+  white-space: nowrap;
+}
+.preview-container .cover-page {
+  box-shadow: 0 8px 28px rgba(11,27,48,.16);
+  border: 1px solid #cbd5e1;
+}
+
+/* 封面打印专用隐藏区（屏幕上不显示） */
+#coverPrintArea { display: none; }
 
 /* ==================== 半张 A4 (210mm × 148.5mm) ==================== */
 .buku-page {
@@ -411,6 +473,10 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 
 /* ==================== 打印样式 ==================== */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
   html, body {
     background: #fff !important;
     margin: 0 !important;
@@ -465,6 +531,21 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     page-break-inside: avoid;
     break-inside: avoid;
   }
+  .preview-container .cover-page {
+    width: 210mm !important;
+    height: 297mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    page-break-after: always;
+    break-after: page;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .preview-container .cover-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
   .preview-container.single-mode .buku-page {
     width: 210mm !important;
     height: 148.5mm !important;
@@ -480,11 +561,29 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     page-break-after: auto;
     break-after: auto;
   }
+
+  /* ===== 封面单独打印模式 ===== */
+  body.print-cover .navbar,
+  body.print-cover .topbar,
+  body.print-cover .control-panel,
+  body.print-cover .preview-container {
+    display: none !important;
+  }
+  body.print-cover #coverPrintArea {
+    display: block !important;
+  }
+  body.print-cover #coverPrintArea .cover-page {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    page-break-after: auto;
+    break-after: auto;
+  }
 }
 
 @media screen and (max-width: 900px) {
   .preview-container { padding: 0 0.5rem; }
-  .a4-sheet, .buku-page {
+  .a4-sheet, .buku-page, .cover-page {
     transform-origin: top center;
     transform: scale(0.72);
     margin-bottom: -80mm;
@@ -564,8 +663,8 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     <button class="nav-action-btn" id="refreshStaffBtn" type="button" title="刷新员工列表">
       <i class="fas fa-sync-alt"></i><span>REFRESH</span>
     </button>
-    <button class="nav-action-btn" id="printBtn" type="button" title="浏览器打印">
-      <i class="fas fa-print"></i><span>PRINT</span>
+    <button class="nav-action-btn cover" id="coverPrintBtn" type="button" title="打印封面（A4 竖直）">
+      <i class="fas fa-book-open"></i><span>封面打印</span>
     </button>
     <button class="nav-action-btn export" id="exportPdfBtn" type="button" title="下载精准尺寸 PDF（推荐）">
       <i class="fas fa-file-pdf"></i><span>EXPORT PDF</span>
@@ -595,6 +694,36 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
 
 <!-- ================= CONTROL PANEL ================= -->
 <div class="control-panel">
+  <!-- 封面设置 -->
+  <div class="panel-card">
+    <div class="control-group" style="flex:1 1 100%;">
+      <label><i class="fas fa-book"></i> 封面 COVER:</label>
+      <input type="text" id="coverShopInput" class="ctrl-input" value="SIANG 2 - BANDAR"
+             placeholder="店铺名字 Shop Name" style="min-width:220px;font-weight:700;text-transform:uppercase;">
+      <select id="coverMonthSelect" class="ctrl-select">
+        <option value="JAN" selected>JAN</option>
+        <option value="FEB">FEB</option>
+        <option value="MAR">MAR</option>
+        <option value="APR">APR</option>
+        <option value="MAY">MAY</option>
+        <option value="JUN">JUN</option>
+        <option value="JUL">JUL</option>
+        <option value="AUG">AUG</option>
+        <option value="SEP">SEP</option>
+        <option value="OCT">OCT</option>
+        <option value="NOV">NOV</option>
+        <option value="DEC">DEC</option>
+      </select>
+      <input type="number" id="coverYearInput" class="ctrl-input" value="2027" min="2000" max="2100"
+             style="width:90px;font-weight:700;">
+      <span style="font-size:0.72rem;color:var(--epf-muted);">PINJAMAN BUKU 为固定标题</span>
+      <span style="width:1px;height:20px;background:var(--epf-border);"></span>
+      <label style="cursor:pointer;display:inline-flex;align-items:center;gap:4px;font-size:0.78rem;font-weight:600;color:var(--epf-blue);">
+        <input type="checkbox" id="includeCoverCheck"> 封面并入预览 & PDF 首页
+      </label>
+    </div>
+  </div>
+
   <div class="panel-card">
     <div class="control-group" style="flex:1 1 100%;">
       <label><i class="fas fa-layer-group"></i> GROUPNAME 分组（可多选）:</label>
@@ -651,12 +780,15 @@ select.ctrl-select:focus { outline: none; border-color: var(--epf-blue); }
     <span>|</span>
     <span id="selectedSummary">未选择员工</span>
     <span>|</span>
-    <span style="color:#0f7a54;font-weight:600;">已压低 0.5cm 防超边；推荐点击「EXPORT PDF」下载后以实际大小 100% 打印</span>
+    <span style="color:#0f7a54;font-weight:600;">封面默认 A4 竖直；推荐点击「EXPORT PDF」下载后以实际大小 100% 打印</span>
   </div>
 </div>
 
 <!-- ================= PREVIEW CONTAINER ================= -->
 <div class="preview-container" id="previewContainer"></div>
+
+<!-- 封面单独打印区（屏幕隐藏，打印封面时显示） -->
+<div id="coverPrintArea"></div>
 
 <script>
 /* ============================================================
@@ -680,6 +812,31 @@ function setBadge(state, text) {
   if (!b || !t) return;
   b.className = 'sync-badge ' + (state || '');
   t.textContent = text;
+}
+
+/* ============================================================
+   封面数据
+   ============================================================ */
+function getCoverValues() {
+  return {
+    shop: String($('coverShopInput').value || '').trim().toUpperCase() || 'SIANG 2 - BANDAR',
+    month: $('coverMonthSelect').value || 'JAN',
+    year: String($('coverYearInput').value || '').trim() || '2027'
+  };
+}
+
+function buildCoverHTML() {
+  const c = getCoverValues();
+  return `
+    <div class="cover-page">
+      <div class="cover-shop">${esc(c.shop)}</div>
+      <div class="cover-title">PINJAMAN BUKU</div>
+      <div class="cover-ym">${esc(c.month)} ${esc(c.year)}</div>
+    </div>`;
+}
+
+function updateCoverPrintArea() {
+  $('coverPrintArea').innerHTML = buildCoverHTML();
 }
 
 /* ============================================================
@@ -888,20 +1045,23 @@ function renderPreview() {
   const showCode = $('showCodeCheck').checked;
   const marginSide = $('marginSideSelect').value;
   const printLayout = $('printLayoutSelect').value;
+  const coverOn = $('includeCoverCheck').checked;
 
   const { targetStaffList, blankCount } = getTargetStaffList();
-  const totalPages = targetStaffList.length + blankCount;
+  const totalPages = targetStaffList.length + blankCount + (coverOn ? 1 : 0);
   $('pageCount').textContent = totalPages;
 
   if (previewMode === 'batch') {
-    $('selectedSummary').textContent = `批量模式：当前匹配 ${targetStaffList.length} 人` + (blankCount ? ' + 1空白模板' : '');
+    $('selectedSummary').textContent = `批量模式：当前匹配 ${targetStaffList.length} 人` + (blankCount ? ' + 1空白模板' : '') + (coverOn ? ' + 1封面' : '');
   } else if (blankCount && !targetStaffList.length) {
-    $('selectedSummary').textContent = '当前为空白姓名模板（手写用）';
+    $('selectedSummary').textContent = '当前为空白姓名模板（手写用）' + (coverOn ? ' + 1封面' : '');
   } else if (targetStaffList.length === 1) {
-    $('selectedSummary').textContent = `单个员工：${targetStaffList[0].name} (${targetStaffList[0].group})`;
+    $('selectedSummary').textContent = `单个员工：${targetStaffList[0].name} (${targetStaffList[0].group})` + (coverOn ? ' + 1封面' : '');
   } else {
-    $('selectedSummary').textContent = '未选择员工';
+    $('selectedSummary').textContent = coverOn ? '仅封面' : '未选择员工';
   }
+
+  const coverHtml = coverOn ? buildCoverHTML() : '';
 
   if (totalPages === 0) {
     container.className = 'preview-container';
@@ -915,20 +1075,47 @@ function renderPreview() {
 
   if (printLayout === 'a4_2up') {
     container.className = 'preview-container';
-    let sheetsHtml = '';
+    let sheetsHtml = coverHtml;
     for (let i = 0; i < pagesHtmlList.length; i += 2) {
       sheetsHtml += `<div class="a4-sheet">${pagesHtmlList[i]}${pagesHtmlList[i + 1] || ''}</div>`;
     }
     container.innerHTML = sheetsHtml;
   } else {
     container.className = 'preview-container single-mode';
-    container.innerHTML = pagesHtmlList.join('');
+    container.innerHTML = coverHtml + pagesHtmlList.join('');
   }
 }
 
 /* ============================================================
+   封面打印（A4 竖直，单独打印）
+   ============================================================ */
+function printCover() {
+  updateCoverPrintArea();
+  document.body.classList.add('print-cover');
+  window.print();
+}
+window.addEventListener('afterprint', () => {
+  document.body.classList.remove('print-cover');
+});
+
+/* ============================================================
    EXPORT PDF：矢量精确毫米绘制（已压低 0.5cm 防超边）
    ============================================================ */
+function drawCoverToPdf(doc) {
+  const c = getCoverValues();
+  doc.setFont('times', 'bold');
+  doc.setTextColor(0, 0, 0);
+
+  doc.setFontSize(30);
+  doc.text(c.shop, 105, 71, { align: 'center', maxWidth: 180 });
+
+  doc.setFontSize(42);
+  doc.text('PINJAMAN BUKU', 105, 131, { align: 'center' });
+
+  doc.setFontSize(34);
+  doc.text(`${c.month} ${c.year}`, 105, 188, { align: 'center' });
+}
+
 function drawBukuToPdf(doc, staff, isBlank, showCode, originX, originY, pageW, pageH, marginSide) {
   // 水平留白 + 上下留白（底部 9mm，比原来多 5mm = 0.5cm，防止下面超出）
   let padLeft = 4, padRight = 4, padTop = 4, padBottom = 9;
@@ -1032,8 +1219,9 @@ function exportPdf() {
   }
 
   const { targetStaffList, blankCount } = getTargetStaffList();
+  const coverOn = $('includeCoverCheck').checked;
   const total = targetStaffList.length + blankCount;
-  if (total === 0) {
+  if (total === 0 && !coverOn) {
     alert('当前没有可导出的借粮簿页面');
     return;
   }
@@ -1047,14 +1235,24 @@ function exportPdf() {
   targetStaffList.forEach(s => items.push({ isBlank: false, staff: s }));
 
   const { jsPDF } = window.jspdf;
-  let doc;
+  let doc = null;
+
+  // 统一分页：第一页创建 doc，之后 addPage（允许不同页尺寸混排）
+  function newPage(format, orientation) {
+    if (!doc) doc = new jsPDF({ orientation, unit: 'mm', format });
+    else doc.addPage(format, orientation);
+  }
+
+  // 封面：A4 竖直 210×297，作为 PDF 首页
+  if (coverOn) {
+    newPage([210, 297], 'portrait');
+    drawCoverToPdf(doc);
+  }
 
   if (layout === 'a4_2up') {
     // A4 一纸两页：210 × 297mm，上下各 148.5mm
-    doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [210, 297] });
-
     for (let i = 0; i < items.length; i += 2) {
-      if (i > 0) doc.addPage([210, 297], 'portrait');
+      newPage([210, 297], 'portrait');
 
       const item1 = items[i];
       drawBukuToPdf(doc, item1.staff, item1.isBlank, showCode, 0, 0, 210, 148.5, marginSide);
@@ -1065,11 +1263,9 @@ function exportPdf() {
       }
     }
   } else {
-    // 单页半 A4：210 × 148.5mm，只输出一页，效果与 2up 的单个半页完全一致
-    doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: [210, 148.5] });
-
-    items.forEach((item, idx) => {
-      if (idx > 0) doc.addPage([210, 148.5], 'landscape');
+    // 单页半 A4：210 × 148.5mm
+    items.forEach(item => {
+      newPage([210, 148.5], 'landscape');
       drawBukuToPdf(doc, item.staff, item.isBlank, showCode, 0, 0, 210, 148.5, marginSide);
     });
   }
@@ -1183,8 +1379,22 @@ function initControls() {
     $(id).addEventListener('change', renderPreview);
   });
 
-  $('printBtn').addEventListener('click', () => window.print());
+  // 封面输入实时同步（隐藏打印区 + 预览）
+  ['coverShopInput', 'coverMonthSelect', 'coverYearInput'].forEach(id => {
+    $(id).addEventListener('input', () => {
+      updateCoverPrintArea();
+      if ($('includeCoverCheck').checked) renderPreview();
+    });
+    $(id).addEventListener('change', () => {
+      updateCoverPrintArea();
+      if ($('includeCoverCheck').checked) renderPreview();
+    });
+  });
+
+  $('includeCoverCheck').addEventListener('change', renderPreview);
+
   $('refreshStaffBtn').addEventListener('click', loadStaff);
+  $('coverPrintBtn').addEventListener('click', printCover);
   $('exportPdfBtn').addEventListener('click', exportPdf);
   $('exportPdfBtn2').addEventListener('click', exportPdf);
 }
@@ -1192,6 +1402,7 @@ function initControls() {
 document.addEventListener('DOMContentLoaded', () => {
   initNavbar();
   initControls();
+  updateCoverPrintArea();
   loadStaff();
 });
 </script>
